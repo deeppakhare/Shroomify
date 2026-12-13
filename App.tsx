@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { HashRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'motion/react';
+import { Leaf, MapPin, Mail, Phone, ShieldCheck } from 'lucide-react';
 import { ShopProvider } from './context/ShopContext';
 import { Navbar } from './components/Navbar';
+import { ToastContainer } from './components/Toast';
 import { Home } from './pages/Home';
 import { Shop } from './pages/Shop';
 import { ProductDetails } from './pages/ProductDetails';
@@ -14,41 +16,84 @@ import { Admin } from './pages/Admin';
 import { Blog } from './pages/Blog';
 import { About, Contact, Subscription, BulkInquiry, Legal } from './pages/StaticPages';
 
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [pathname]);
+  return null;
+};
+
 const Footer = () => (
-  <footer className="bg-stone-900 text-white py-12 mt-auto">
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+  <footer className="bg-stone-950 text-stone-300 border-t border-stone-800 mt-auto">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
       <div>
-        <h3 className="text-xl font-bold mb-4">Shroomify India</h3>
-        <p className="text-gray-400 text-sm">Cultivating health and sustainability through premium oyster mushrooms.</p>
-        <div className="mt-4 flex gap-4">
-            <span className="text-xs border border-gray-600 px-2 py-1 rounded text-gray-400">FSSAI Lic No. 1234567890</span>
+        <div className="flex items-center gap-2 text-white mb-4">
+          <div className="w-8 h-8 rounded-lg bg-emerald-900/70 border border-emerald-700/50 flex items-center justify-center text-emerald-400">
+            <Leaf className="h-4 w-4" />
+          </div>
+          <span className="font-display text-xl font-bold tracking-tight">Shroomify India</span>
+        </div>
+        <p className="text-stone-400 text-sm leading-relaxed">
+          Cultivating health and sustainability through daily-harvested, pesticide-free oyster mushrooms grown vertically in Pune.
+        </p>
+        <div className="mt-5 inline-flex items-center gap-1.5 text-xs border border-stone-700 bg-stone-900 px-3 py-1.5 rounded-full text-stone-300">
+          <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+          FSSAI Lic No. 1234567890
         </div>
       </div>
+
       <div>
-        <h4 className="text-lg font-bold mb-4">Quick Links</h4>
-        <ul className="space-y-2 text-gray-400 text-sm">
-          <li><Link to="/about" className="hover:text-white">About Us</Link></li>
-          <li><Link to="/blog" className="hover:text-white">Blog</Link></li>
-          <li><Link to="/contact" className="hover:text-white">Contact</Link></li>
-          <li><Link to="/bulk" className="hover:text-white">B2B Sales</Link></li>
-          <li><Link to="/legal" className="hover:text-white">Privacy & Terms</Link></li>
+        <h4 className="text-sm font-semibold uppercase tracking-wider text-white mb-4">Explore</h4>
+        <ul className="space-y-2.5 text-sm text-stone-400">
+          <li><Link to="/products" className="hover:text-emerald-400 transition-colors">Shop Mushrooms</Link></li>
+          <li><Link to="/subscription" className="hover:text-emerald-400 transition-colors">Weekly Subscriptions</Link></li>
+          <li><Link to="/bulk" className="hover:text-emerald-400 transition-colors">B2B / Wholesale</Link></li>
+          <li><Link to="/blog" className="hover:text-emerald-400 transition-colors">Recipes &amp; Blog</Link></li>
         </ul>
       </div>
+
       <div>
-        <h4 className="text-lg font-bold mb-4">Connect</h4>
-        <p className="text-gray-400 text-sm">Follow us on social media for daily farm updates and recipes.</p>
-        <p className="text-gray-400 text-sm mt-2">📍 Hinjewadi, Pune</p>
+        <h4 className="text-sm font-semibold uppercase tracking-wider text-white mb-4">Company</h4>
+        <ul className="space-y-2.5 text-sm text-stone-400">
+          <li><Link to="/about" className="hover:text-emerald-400 transition-colors">Our Farm &amp; Story</Link></li>
+          <li><Link to="/contact" className="hover:text-emerald-400 transition-colors">Contact &amp; FAQs</Link></li>
+          <li><Link to="/dashboard" className="hover:text-emerald-400 transition-colors">Track Your Order</Link></li>
+          <li><Link to="/legal" className="hover:text-emerald-400 transition-colors">Privacy, Terms &amp; Refunds</Link></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 className="text-sm font-semibold uppercase tracking-wider text-white mb-4">Pune Farm</h4>
+        <ul className="space-y-3 text-sm text-stone-400">
+          <li className="flex items-start gap-2.5">
+            <MapPin className="h-4 w-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+            <span>Plot 42, Agro Park, Hinjewadi Phase 3, Pune, MH</span>
+          </li>
+          <li className="flex items-center gap-2.5">
+            <Mail className="h-4 w-4 text-emerald-400 flex-shrink-0" />
+            <span>hello@shroomify.in</span>
+          </li>
+          <li className="flex items-center gap-2.5">
+            <Phone className="h-4 w-4 text-emerald-400 flex-shrink-0" />
+            <span>+91 98765 43210</span>
+          </li>
+        </ul>
       </div>
     </div>
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pt-8 border-t border-gray-800 text-center text-gray-500 text-xs">
-      &copy; 2024 Shroomify India. All rights reserved. Demo Project.
+
+    <div className="border-t border-stone-900">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row justify-between items-center gap-2 text-stone-500 text-xs">
+        <p>&copy; {new Date().getFullYear()} Shroomify India. All rights reserved.</p>
+        <p>Farm-to-Table Prototype • Harvested Daily at 5 AM</p>
+      </div>
     </div>
   </footer>
 );
 
 const AnimatedRoutes = () => {
   const location = useLocation();
-  
+
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
@@ -75,12 +120,14 @@ function App() {
   return (
     <ShopProvider>
       <Router>
-        <div className="flex flex-col min-h-screen">
+        <ScrollToTop />
+        <div className="flex flex-col min-h-screen bg-stone-50">
           <Navbar />
           <main className="flex-grow">
             <AnimatedRoutes />
           </main>
           <Footer />
+          <ToastContainer />
         </div>
       </Router>
     </ShopProvider>

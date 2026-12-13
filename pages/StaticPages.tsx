@@ -1,189 +1,410 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { SUBSCRIPTION_PLANS } from '../constants';
-import { ChevronDown, MapPin, Mail, Phone } from 'lucide-react';
+import { ChevronDown, MapPin, Mail, Phone, CheckCircle, ShieldCheck, Leaf, Recycle } from 'lucide-react';
+import { useShop } from '../context/ShopContext';
 
 export const About: React.FC = () => (
-  <div className="max-w-4xl mx-auto px-4 py-12">
-    <div className="text-center mb-12">
-        <h1 className="text-4xl font-extrabold text-stone-900 mb-4">Our Story</h1>
-        <p className="text-lg text-gray-500">From a small garage in Pune to your kitchen table.</p>
+  <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12">
+    <div className="text-center mb-10">
+      <span className="text-xs font-bold uppercase tracking-widest text-emerald-700">
+        Pune Urban Farm
+      </span>
+      <h1 className="text-4xl font-bold text-stone-900 mt-1 mb-3">Our Story</h1>
+      <p className="text-lg text-stone-600">
+        From a small garage in Pune to your kitchen table.
+      </p>
     </div>
-    
-    <div className="prose prose-lg text-gray-600 mx-auto">
-        <p className="mb-6">
-            Founded in 2024, Shroomify started when our founder realized the lack of truly fresh, chemical-free mushrooms in the local market. 
-            Most mushrooms travel hundreds of kilometers before reaching the shelf, losing flavor and nutrition.
+
+    <div className="bg-white rounded-2xl border border-stone-200 p-6 sm:p-10 shadow-xs space-y-8">
+      <p className="text-stone-700 text-base sm:text-lg leading-relaxed">
+        Founded in 2024, Shroomify started when our founder realized the lack of truly fresh,
+        chemical-free mushrooms in the local market. Most mushrooms travel hundreds of kilometers
+        before reaching the shelf, losing delicate texture, flavor, and nutrition along the way.
+      </p>
+
+      <img
+        src="https://images.unsplash.com/photo-1626202377852-c6cb9269550c?auto=format&fit=crop&q=80&w=1000"
+        alt="Shroomify Vertical Mushroom Farm"
+        className="w-full h-72 sm:h-96 object-cover rounded-2xl border border-stone-200"
+      />
+
+      <div>
+        <h2 className="text-2xl font-bold text-stone-900 mb-3">Our Vertical Farming Method</h2>
+        <p className="text-stone-700 leading-relaxed">
+          We use a <strong>Vertical Farming</strong> approach in climate-controlled growing rooms.
+          Our substrate consists of sterilized agricultural waste—wheat straw and cotton waste—which
+          we upcycle. This method is sustainable and ensures zero contact with soil-borne pathogens,
+          eliminating the need for pesticides.
         </p>
-        <img src="https://images.unsplash.com/photo-1626202377852-c6cb9269550c?auto=format&fit=crop&q=80&w=800" alt="Our Farm" className="w-full rounded-xl shadow-lg my-8" />
-        
-        <h3 className="text-2xl font-bold text-gray-900 mb-4">Our Farming Method</h3>
-        <p className="mb-6">
-            We use a <strong>Vertical Farming</strong> approach in climate-controlled growing rooms. 
-            Our substrate consists of sterilized agricultural waste—wheat straw and cotton waste—which we upcycle.
-            This method is not only sustainable but ensures zero contact with soil-borne pathogens, eliminating the need for pesticides.
-        </p>
-        
-        <h3 className="text-2xl font-bold text-gray-900 mb-4">Certifications</h3>
-        <ul className="list-disc pl-5 space-y-2 mb-8">
-            <li><strong>FSSAI Registered:</strong> License No. 1234567890</li>
-            <li><strong>Organic Certified:</strong> NPOP India</li>
-            <li><strong>Zero Waste:</strong> Spent mushroom substrate is composted for local farmers.</li>
-        </ul>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+        {[
+          {
+            icon: ShieldCheck,
+            title: 'FSSAI Registered',
+            desc: 'License No. 1234567890',
+          },
+          {
+            icon: Leaf,
+            title: 'Organic Certified',
+            desc: 'NPOP India compliant',
+          },
+          {
+            icon: Recycle,
+            title: 'Zero Waste Loop',
+            desc: 'Spent substrate composted locally',
+          },
+        ].map((item) => (
+          <div key={item.title} className="p-4 rounded-xl bg-stone-50 border border-stone-200">
+            <item.icon className="h-5 w-5 text-emerald-700 mb-2" />
+            <h3 className="text-sm font-bold text-stone-900">{item.title}</h3>
+            <p className="text-xs text-stone-600 mt-1">{item.desc}</p>
+          </div>
+        ))}
+      </div>
     </div>
   </div>
 );
 
 export const Contact: React.FC = () => (
-    <div className="max-w-4xl mx-auto px-4 py-12">
-        <h1 className="text-3xl font-bold text-gray-900 mb-8 text-center">Get in Touch</h1>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
-            <div className="bg-white shadow-lg rounded-xl p-8">
-                <h3 className="text-xl font-bold text-gray-900 mb-6">Contact Info</h3>
-                <div className="space-y-4">
-                    <div className="flex items-start gap-4">
-                        <div className="bg-green-100 p-3 rounded-full text-green-600"><Mail size={20}/></div>
-                        <div>
-                            <p className="font-medium text-gray-900">Email</p>
-                            <p className="text-gray-500">hello@shroomify.in</p>
-                        </div>
-                    </div>
-                    <div className="flex items-start gap-4">
-                         <div className="bg-green-100 p-3 rounded-full text-green-600"><Phone size={20}/></div>
-                        <div>
-                            <p className="font-medium text-gray-900">Phone</p>
-                            <p className="text-gray-500">+91 98765 43210</p>
-                        </div>
-                    </div>
-                     <div className="flex items-start gap-4">
-                         <div className="bg-green-100 p-3 rounded-full text-green-600"><MapPin size={20}/></div>
-                        <div>
-                            <p className="font-medium text-gray-900">Farm Address</p>
-                            <p className="text-gray-500">Plot 42, Agro Park, Hinjewadi Phase 3, Pune, MH.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-             <iframe 
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3781.365319803517!2d73.725!3d18.575!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTjCsDM0JzMwLjAiTiA3M8KwNDMnMzAuMCJF!5e0!3m2!1sen!2sin!4v1620000000000!5m2!1sen!2sin" 
-                className="w-full h-full rounded-xl shadow-lg min-h-[300px]" 
-                loading="lazy"
-            ></iframe>
-        </div>
-
-        {/* FAQs */}
-        <div className="max-w-2xl mx-auto">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">Frequently Asked Questions</h2>
-            <div className="space-y-4">
-                {[
-                    {q: "How long do fresh oyster mushrooms last?", a: "When refrigerated in a paper bag, they stay fresh for 5-7 days."},
-                    {q: "Do you deliver on Sundays?", a: "Yes, we harvest and deliver 7 days a week."},
-                    {q: "Is it safe to eat raw?", a: "We recommend cooking oyster mushrooms to unlock their full nutritional value and flavor."},
-                    {q: "Do you offer refunds?", a: "Yes, if the quality is compromised upon delivery, send us a photo within 2 hours for a full refund."}
-                ].map((faq, idx) => (
-                    <details key={idx} className="bg-white border rounded-lg p-4 cursor-pointer group">
-                        <summary className="flex justify-between items-center font-medium text-gray-900">
-                            {faq.q}
-                            <ChevronDown className="group-open:rotate-180 transition-transform"/>
-                        </summary>
-                        <p className="mt-2 text-gray-600 text-sm">{faq.a}</p>
-                    </details>
-                ))}
-            </div>
-        </div>
+  <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12">
+    <div className="text-center mb-10">
+      <span className="text-xs font-bold uppercase tracking-widest text-emerald-700">
+        Support &amp; Visits
+      </span>
+      <h1 className="text-3xl sm:text-4xl font-bold text-stone-900 mt-1">Get in Touch</h1>
     </div>
-);
 
-export const Subscription: React.FC = () => (
-    <div className="max-w-7xl mx-auto px-4 py-12">
-        <h1 className="text-3xl font-bold text-center text-gray-900 mb-4">Mushroom Subscriptions</h1>
-        <p className="text-center text-gray-500 mb-12 max-w-2xl mx-auto">Never run out of mushrooms. Fresh harvest delivered to your door automatically.</p>
-        
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-8 max-w-4xl mx-auto">
-            {SUBSCRIPTION_PLANS.map(plan => (
-                <div key={plan.id} className="bg-white border border-gray-200 rounded-lg shadow-sm p-6 flex flex-col hover:border-green-500 transition">
-                    <h3 className="text-xl font-bold text-gray-900">{plan.name}</h3>
-                    <p className="mt-4 text-sm text-gray-500">{plan.description}</p>
-                    <p className="mt-8">
-                        <span className="text-4xl font-extrabold text-gray-900">₹{plan.price}</span>
-                        <span className="text-base font-medium text-gray-500">/{plan.frequency.toLowerCase()}</span>
-                    </p>
-                    <button className="mt-8 block w-full bg-green-600 border border-transparent rounded-md py-2 text-sm font-semibold text-white text-center hover:bg-green-700">
-                        Subscribe Now
-                    </button>
-                </div>
-            ))}
-        </div>
-    </div>
-);
-
-export const BulkInquiry: React.FC = () => (
-    <div className="max-w-3xl mx-auto px-4 py-12">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Bulk / B2B Inquiry</h1>
-        <p className="text-gray-600 mb-8">Restaurants, Hotels, and Retailers - Partner with us for wholesale pricing. GST Invoices available.</p>
-        
-        <form className="bg-white shadow sm:rounded-lg p-8 space-y-6">
-             <div className="grid grid-cols-2 gap-4">
-                <div>
-                    <label className="block text-sm font-medium text-gray-700">Business Name</label>
-                    <input type="text" className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2" required />
-                </div>
-                <div>
-                    <label className="block text-sm font-medium text-gray-700">GSTIN (Optional)</label>
-                    <input type="text" className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2" />
-                </div>
-             </div>
-            <div>
-                <label className="block text-sm font-medium text-gray-700">Contact Person</label>
-                <input type="text" className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2" required />
-            </div>
-             <div>
-                <label className="block text-sm font-medium text-gray-700">Estimated Monthly Requirement (kg)</label>
-                <input type="number" className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2" />
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+      <div className="bg-white border border-stone-200 shadow-xs rounded-2xl p-8">
+        <h3 className="text-xl font-bold text-stone-900 mb-6">Contact Information</h3>
+        <div className="space-y-5">
+          <div className="flex items-start gap-4">
+            <div className="bg-emerald-50 border border-emerald-100 p-3 rounded-xl text-emerald-700">
+              <Mail size={20} />
             </div>
             <div>
-                <label className="block text-sm font-medium text-gray-700">Message</label>
-                <textarea rows={4} className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"></textarea>
+              <p className="font-semibold text-stone-900 text-sm">Email</p>
+              <p className="text-stone-600 text-sm">hello@shroomify.in</p>
             </div>
-            <button type="submit" className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-stone-800 hover:bg-stone-900">
-                Send Inquiry
-            </button>
+          </div>
+          <div className="flex items-start gap-4">
+            <div className="bg-emerald-50 border border-emerald-100 p-3 rounded-xl text-emerald-700">
+              <Phone size={20} />
+            </div>
+            <div>
+              <p className="font-semibold text-stone-900 text-sm">Phone</p>
+              <p className="text-stone-600 text-sm">+91 98765 43210</p>
+            </div>
+          </div>
+          <div className="flex items-start gap-4">
+            <div className="bg-emerald-50 border border-emerald-100 p-3 rounded-xl text-emerald-700">
+              <MapPin size={20} />
+            </div>
+            <div>
+              <p className="font-semibold text-stone-900 text-sm">Farm Address</p>
+              <p className="text-stone-600 text-sm">
+                Plot 42, Agro Park, Hinjewadi Phase 3, Pune, MH.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <iframe
+        title="Shroomify Pune Farm Location"
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3781.365319803517!2d73.725!3d18.575!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTjCsDM0JzMwLjAiTiA3M8KwNDMnMzAuMCJF!5e0!3m2!1sen!2sin!4v1620000000000!5m2!1sen!2sin"
+        className="w-full h-full rounded-2xl border border-stone-200 shadow-xs min-h-[300px]"
+        loading="lazy"
+      />
+    </div>
+
+    {/* FAQs */}
+    <div className="max-w-2xl mx-auto">
+      <h2 className="text-2xl font-bold text-stone-900 mb-6 text-center">
+        Frequently Asked Questions
+      </h2>
+      <div className="space-y-3">
+        {[
+          {
+            q: 'How long do fresh oyster mushrooms last?',
+            a: 'When refrigerated in a breathable paper bag, they stay fresh for 5–7 days.',
+          },
+          {
+            q: 'Do you deliver on Sundays?',
+            a: 'Yes, we harvest at dawn and deliver across Pune 7 days a week.',
+          },
+          {
+            q: 'Is it safe to eat raw?',
+            a: 'We recommend cooking oyster mushrooms thoroughly to unlock their full nutritional value, digestibility, and umami flavor.',
+          },
+          {
+            q: 'Do you offer refunds?',
+            a: 'Yes, if quality is compromised during transit, share a photo within 2 hours of delivery for an immediate replacement or refund.',
+          },
+        ].map((faq, idx) => (
+          <details
+            key={idx}
+            className="bg-white border border-stone-200 rounded-xl p-4 cursor-pointer group shadow-xs"
+          >
+            <summary className="flex justify-between items-center font-semibold text-stone-900 text-sm list-none">
+              <span>{faq.q}</span>
+              <ChevronDown className="h-4 w-4 text-stone-500 group-open:rotate-180 transition-transform" />
+            </summary>
+            <p className="mt-3 pt-3 border-t border-stone-100 text-stone-600 text-sm leading-relaxed">
+              {faq.a}
+            </p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+export const Subscription: React.FC = () => {
+  const { showToast } = useShop();
+  const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
+
+  const handleSubscribe = (planId: string, planName: string) => {
+    setSelectedPlanId(planId);
+    showToast(`Subscribed to "${planName}" (Demo preview)`, 'success');
+  };
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+      <div className="text-center max-w-2xl mx-auto mb-12">
+        <span className="text-xs font-bold uppercase tracking-widest text-emerald-700">
+          Recurring Harvests
+        </span>
+        <h1 className="text-3xl sm:text-4xl font-bold text-stone-900 mt-1 mb-3">
+          Mushroom Subscriptions
+        </h1>
+        <p className="text-stone-600">
+          Never run out of fresh mushrooms. Harvested at dawn and delivered straight to your doorstep.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+        {SUBSCRIPTION_PLANS.map((plan, index) => {
+          const isPopular = index === 1;
+          const isSubscribed = selectedPlanId === plan.id;
+          return (
+            <div
+              key={plan.id}
+              className={`bg-white rounded-2xl p-7 flex flex-col justify-between transition-all shadow-xs ${
+                isPopular
+                  ? 'border-2 border-emerald-600 ring-4 ring-emerald-50'
+                  : 'border border-stone-200 hover:border-emerald-300'
+              }`}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-xl font-bold text-stone-900">{plan.name}</h3>
+                  {isPopular && (
+                    <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold uppercase tracking-wider">
+                      Best Value
+                    </span>
+                  )}
+                </div>
+                <p className="mt-3 text-sm text-stone-600">{plan.description}</p>
+                <p className="mt-6 pb-6 border-b border-stone-100">
+                  <span className="text-4xl font-bold text-stone-900">₹{plan.price}</span>
+                  <span className="text-sm font-medium text-stone-500">
+                    /{plan.frequency.toLowerCase()}
+                  </span>
+                </p>
+                <ul className="mt-5 space-y-2.5 text-sm text-stone-600">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-emerald-700" /> Morning 5 AM harvest
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-emerald-700" /> Pause or skip anytime
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-emerald-700" /> Free doorstep delivery
+                  </li>
+                </ul>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => handleSubscribe(plan.id, plan.name)}
+                className={`mt-8 w-full rounded-xl py-3 text-sm font-semibold transition-colors ${
+                  isSubscribed
+                    ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
+                    : 'bg-emerald-700 hover:bg-emerald-800 text-white'
+                }`}
+              >
+                {isSubscribed ? 'Selected Plan ✓' : 'Subscribe Now'}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+export const BulkInquiry: React.FC = () => {
+  const { showToast } = useShop();
+  const [submitted, setSubmitted] = useState(false);
+  const [form, setForm] = useState({
+    businessName: '',
+    gstin: '',
+    contactPerson: '',
+    monthlyKg: '',
+    message: '',
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitted(true);
+    showToast('Bulk inquiry submitted! Our B2B team will contact you shortly.', 'success');
+  };
+
+  return (
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
+      <div className="mb-8">
+        <span className="text-xs font-bold uppercase tracking-widest text-emerald-700">
+          HORECA &amp; Retail Partners
+        </span>
+        <h1 className="text-3xl font-bold text-stone-900 mt-1 mb-2">Bulk / B2B Inquiry</h1>
+        <p className="text-stone-600 text-sm sm:text-base">
+          Restaurants, hotels, and specialty grocers—partner with us for consistent daily supply and GST invoicing.
+        </p>
+      </div>
+
+      {submitted ? (
+        <div className="bg-white border border-emerald-200 rounded-2xl p-8 text-center shadow-xs">
+          <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4">
+            <CheckCircle className="h-6 w-6" />
+          </div>
+          <h2 className="text-2xl font-bold text-stone-900 mb-2">Inquiry Received</h2>
+          <p className="text-sm text-stone-600 mb-6">
+            Thank you, <span className="font-semibold">{form.contactPerson || 'Partner'}</span>. Our farm supply desk will reach out within 24 hours.
+          </p>
+          <button
+            onClick={() => {
+              setSubmitted(false);
+              setForm({ businessName: '', gstin: '', contactPerson: '', monthlyKg: '', message: '' });
+            }}
+            className="px-5 py-2.5 rounded-xl bg-stone-900 text-white text-sm font-semibold hover:bg-stone-800 transition-colors"
+          >
+            Submit Another Inquiry
+          </button>
+        </div>
+      ) : (
+        <form
+          onSubmit={handleSubmit}
+          className="bg-white border border-stone-200 shadow-xs rounded-2xl p-6 sm:p-8 space-y-5"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-stone-700 mb-1">Business Name</label>
+              <input
+                type="text"
+                required
+                value={form.businessName}
+                onChange={(e) => setForm({ ...form, businessName: e.target.value })}
+                className="block w-full border border-stone-300 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-stone-700 mb-1">
+                GSTIN (Optional)
+              </label>
+              <input
+                type="text"
+                value={form.gstin}
+                onChange={(e) => setForm({ ...form, gstin: e.target.value })}
+                className="block w-full border border-stone-300 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-stone-700 mb-1">Contact Person</label>
+              <input
+                type="text"
+                required
+                value={form.contactPerson}
+                onChange={(e) => setForm({ ...form, contactPerson: e.target.value })}
+                className="block w-full border border-stone-300 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-stone-700 mb-1">
+                Estimated Monthly Requirement (kg)
+              </label>
+              <input
+                type="number"
+                min={5}
+                value={form.monthlyKg}
+                onChange={(e) => setForm({ ...form, monthlyKg: e.target.value })}
+                className="block w-full border border-stone-300 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-stone-700 mb-1">Message</label>
+            <textarea
+              rows={4}
+              value={form.message}
+              onChange={(e) => setForm({ ...form, message: e.target.value })}
+              placeholder="Share preferred delivery schedule, fresh vs. dried split, or packaging needs..."
+              className="block w-full border border-stone-300 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="w-full py-3 px-4 rounded-xl text-sm font-semibold text-white bg-stone-900 hover:bg-stone-800 transition-colors"
+          >
+            Send Inquiry
+          </button>
         </form>
+      )}
     </div>
-);
+  );
+};
 
 export const Legal: React.FC = () => (
-    <div className="max-w-4xl mx-auto px-4 py-12">
-        <h1 className="text-3xl font-bold text-gray-900 mb-8">Legal & Policies</h1>
-        
-        <div className="space-y-8">
-            <section>
-                <h2 className="text-xl font-bold text-gray-800 mb-3">Privacy Policy</h2>
-                <p className="text-gray-600 text-sm">
-                    We collect basic information (Name, Address, Phone) solely for delivery purposes. 
-                    We do not share your data with third parties except our delivery partners. 
-                    Payments are processed securely via encrypted gateways.
-                </p>
-            </section>
-            
-            <section>
-                <h2 className="text-xl font-bold text-gray-800 mb-3">Terms & Conditions</h2>
-                <p className="text-gray-600 text-sm">
-                    By placing an order, you agree to receive fresh produce. 
-                    Prices are subject to change based on seasonal availability.
-                </p>
-            </section>
+  <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12">
+    <h1 className="text-3xl font-bold text-stone-900 mb-8">Legal &amp; Policies</h1>
 
-            <section>
-                <h2 className="text-xl font-bold text-gray-800 mb-3">Refund & Return Policy</h2>
-                <p className="text-gray-600 text-sm">
-                    <strong>Fresh Produce:</strong> Due to the perishable nature of mushrooms, we do not accept returns. 
-                    However, if items are damaged during transit, please share a photo within 2 hours of delivery for a replacement or refund.
-                    <br/><br/>
-                    <strong>Dry Goods/Kits:</strong> Returns accepted within 7 days if packaging is unopened.
-                </p>
-            </section>
-        </div>
+    <div className="space-y-6">
+      <section className="bg-white border border-stone-200 rounded-2xl p-6 shadow-xs">
+        <h2 className="text-xl font-bold text-stone-900 mb-2">Privacy Policy</h2>
+        <p className="text-stone-600 text-sm leading-relaxed">
+          We collect basic information (Name, Address, Phone) solely for order fulfillment and
+          delivery coordination. We do not sell or share your personal data with third parties
+          outside our delivery partners.
+        </p>
+      </section>
+
+      <section className="bg-white border border-stone-200 rounded-2xl p-6 shadow-xs">
+        <h2 className="text-xl font-bold text-stone-900 mb-2">Terms &amp; Conditions</h2>
+        <p className="text-stone-600 text-sm leading-relaxed">
+          By placing an order, you agree to receive perishable fresh produce during your selected
+          delivery window. Prices are subject to change based on seasonal harvest availability.
+        </p>
+      </section>
+
+      <section className="bg-white border border-stone-200 rounded-2xl p-6 shadow-xs">
+        <h2 className="text-xl font-bold text-stone-900 mb-2">Refund &amp; Return Policy</h2>
+        <p className="text-stone-600 text-sm leading-relaxed">
+          <strong>Fresh Produce:</strong> Due to the perishable nature of mushrooms, we do not accept
+          physical returns. However, if items arrive damaged, please share a photo within 2 hours of
+          delivery for a full replacement or refund.
+          <br />
+          <br />
+          <strong>Dry Goods &amp; Grow Kits:</strong> Returns are accepted within 7 days if original
+          packaging remains unopened.
+        </p>
+      </section>
     </div>
+  </div>
 );

@@ -1,123 +1,263 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ShoppingCart, User, Menu, X, Leaf } from 'lucide-react';
+import { ShoppingCart, User, Menu, X, Leaf, ChevronDown, LogOut, Package, ShieldCheck } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import { motion, AnimatePresence } from 'motion/react';
+
+const NAV_LINKS = [
+  { path: '/', label: 'Home' },
+  { path: '/products', label: 'Shop' },
+  { path: '/blog', label: 'Blog' },
+  { path: '/subscription', label: 'Subscribe' },
+  { path: '/bulk', label: 'B2B / Bulk' },
+];
 
 export const Navbar: React.FC = () => {
   const { cart, user, logout } = useShop();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const location = useLocation();
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const isActive = (path: string) => location.pathname === path ? "text-green-700 font-semibold" : "text-gray-600 hover:text-green-600";
+  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  useEffect(() => {
+    setIsMenuOpen(false);
+    setIsUserMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setIsUserMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const isActive = (path: string) =>
+    location.pathname === path
+      ? 'text-emerald-700 font-semibold'
+      : 'text-stone-600 hover:text-emerald-700 transition-colors';
 
   return (
-    <nav className="bg-white shadow-sm sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
-          <div className="flex items-center">
-            <Link to="/" className="flex-shrink-0 flex items-center gap-2 group">
+    <header className="sticky top-0 z-50">
+      {/* Top Announcement Strip */}
+      <div className="bg-emerald-950 text-emerald-100 text-xs py-1.5 px-4 text-center tracking-wide">
+        Harvested at 5 AM in Pune • <span className="text-amber-300 font-medium">Free Same-Day Delivery</span> on all fresh orders
+      </div>
+
+      <nav className="bg-white/90 backdrop-blur-md border-b border-stone-200/80 shadow-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between h-16 items-center">
+            {/* Brand */}
+            <Link to="/" className="flex-shrink-0 flex items-center gap-2.5 group">
               <motion.div
-                whileHover={{ rotate: 20 }}
-                transition={{ type: "spring", stiffness: 300 }}
+                whileHover={{ rotate: 16 }}
+                transition={{ type: 'spring', stiffness: 320 }}
+                className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-emerald-700 group-hover:bg-emerald-700 group-hover:text-white transition-colors"
               >
-                <Leaf className="h-8 w-8 text-green-600" />
+                <Leaf className="h-5 w-5" />
               </motion.div>
-              <span className="font-bold text-xl tracking-tight text-stone-800 group-hover:text-green-700 transition-colors">Shroomify</span>
+              <div className="flex flex-col leading-none">
+                <span className="font-display font-bold text-xl tracking-tight text-stone-900 group-hover:text-emerald-800 transition-colors">
+                  Shroomify
+                </span>
+                <span className="text-[10px] uppercase tracking-widest text-emerald-700 font-semibold">
+                  India
+                </span>
+              </div>
             </Link>
-          </div>
-          
-          <div className="hidden md:flex items-center space-x-8">
-            {[
-              { path: '/', label: 'Home' },
-              { path: '/products', label: 'Shop' },
-              { path: '/blog', label: 'Blog' },
-              { path: '/subscription', label: 'Subscribe' },
-              { path: '/bulk', label: 'B2B / Bulk' },
-            ].map((link) => (
-              <Link key={link.path} to={link.path} className={`relative ${isActive(link.path)}`}>
-                {link.label}
-                {location.pathname === link.path && (
-                  <motion.div 
-                    layoutId="underline"
-                    className="absolute left-0 right-0 -bottom-1 h-0.5 bg-green-600"
-                  />
-                )}
-              </Link>
-            ))}
-            
-            <div className="flex items-center gap-4 border-l pl-6 border-gray-200">
+
+            {/* Desktop Nav */}
+            <div className="hidden md:flex items-center space-x-8">
+              {NAV_LINKS.map((link) => (
+                <Link key={link.path} to={link.path} className={`relative py-1 text-sm ${isActive(link.path)}`}>
+                  {link.label}
+                  {location.pathname === link.path && (
+                    <motion.div
+                      layoutId="nav-underline"
+                      className="absolute left-0 right-0 -bottom-0.5 h-0.5 bg-emerald-600 rounded-full"
+                    />
+                  )}
+                </Link>
+              ))}
+            </div>
+
+            {/* Right Actions */}
+            <div className="hidden md:flex items-center gap-4">
               {user ? (
-                 <div className="relative group">
-                   <button className="flex items-center gap-1 text-sm font-medium text-gray-700 hover:text-green-600">
-                     <User size={18} /> {user.name}
-                   </button>
-                   <div className="absolute right-0 w-48 bg-white border rounded-md shadow-lg py-1 hidden group-hover:block">
-                     <Link to="/dashboard" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Orders</Link>
-                     {user.role === 'admin' && (
-                       <Link to="/admin" className="block px-4 py-2 text-sm text-red-600 hover:bg-red-50">Admin Panel</Link>
-                     )}
-                     <button onClick={logout} className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Logout</button>
-                   </div>
-                 </div>
+                <div className="relative" ref={dropdownRef}>
+                  <button
+                    type="button"
+                    onClick={() => setIsUserMenuOpen((prev) => !prev)}
+                    aria-expanded={isUserMenuOpen}
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-stone-200 bg-stone-50 hover:bg-stone-100 text-sm font-medium text-stone-700 transition-colors"
+                  >
+                    <span className="w-6 h-6 rounded-full bg-emerald-700 text-white text-xs flex items-center justify-center font-semibold uppercase">
+                      {user.name.slice(0, 1)}
+                    </span>
+                    <span className="max-w-[110px] truncate">{user.name}</span>
+                    <ChevronDown className={`h-3.5 w-3.5 text-stone-500 transition-transform ${isUserMenuOpen ? 'rotate-180' : ''}`} />
+                  </button>
+
+                  <AnimatePresence>
+                    {isUserMenuOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 6, scale: 0.97 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 6, scale: 0.97 }}
+                        transition={{ duration: 0.15 }}
+                        className="absolute right-0 mt-2 w-52 bg-white border border-stone-200 rounded-xl shadow-lg py-1.5 z-50"
+                      >
+                        <div className="px-3.5 py-2 border-b border-stone-100">
+                          <p className="text-xs font-semibold text-stone-900 truncate">{user.name}</p>
+                          <p className="text-xs text-stone-500 truncate">{user.email}</p>
+                        </div>
+                        <Link
+                          to="/dashboard"
+                          className="flex items-center gap-2 px-3.5 py-2 text-sm text-stone-700 hover:bg-stone-50"
+                        >
+                          <Package className="h-4 w-4 text-stone-400" /> My Orders
+                        </Link>
+                        {user.role === 'admin' && (
+                          <Link
+                            to="/admin"
+                            className="flex items-center gap-2 px-3.5 py-2 text-sm text-emerald-700 font-medium hover:bg-emerald-50"
+                          >
+                            <ShieldCheck className="h-4 w-4" /> Admin Panel
+                          </Link>
+                        )}
+                        <button
+                          onClick={logout}
+                          className="flex items-center gap-2 w-full text-left px-3.5 py-2 text-sm text-red-600 hover:bg-red-50 border-t border-stone-100 mt-1"
+                        >
+                          <LogOut className="h-4 w-4" /> Logout
+                        </button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               ) : (
-                <Link to="/login" className="text-gray-600 hover:text-green-600 font-medium">Login</Link>
+                <Link
+                  to="/login"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-stone-300 text-sm font-medium text-stone-700 hover:border-emerald-600 hover:text-emerald-700 transition-colors"
+                >
+                  <User className="h-4 w-4" /> Login
+                </Link>
               )}
 
-              <Link to="/cart" className="relative text-gray-600 hover:text-green-600">
-                <ShoppingCart size={24} />
+              <Link
+                to="/cart"
+                aria-label={`Shopping cart with ${totalItems} items`}
+                className="relative p-2 rounded-full bg-stone-100 hover:bg-emerald-50 text-stone-700 hover:text-emerald-700 transition-colors"
+              >
+                <ShoppingCart className="h-5 w-5" />
                 <AnimatePresence>
-                {cart.length > 0 && (
-                  <motion.span 
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    exit={{ scale: 0 }}
-                    className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center"
-                  >
-                    {cart.reduce((a, b) => a + b.quantity, 0)}
-                  </motion.span>
-                )}
+                  {totalItems > 0 && (
+                    <motion.span
+                      key={totalItems}
+                      initial={{ scale: 0.6 }}
+                      animate={{ scale: 1 }}
+                      exit={{ scale: 0 }}
+                      className="absolute -top-1 -right-1 bg-emerald-600 text-white text-[11px] font-bold rounded-full h-5 min-w-5 px-1 flex items-center justify-center ring-2 ring-white"
+                    >
+                      {totalItems}
+                    </motion.span>
+                  )}
                 </AnimatePresence>
               </Link>
             </div>
-          </div>
 
-          <div className="flex items-center md:hidden">
-            <motion.button 
-              whileTap={{ scale: 0.9 }}
-              onClick={() => setIsMenuOpen(!isMenuOpen)} 
-              className="text-gray-600 hover:text-green-600 p-2"
-            >
-              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-            </motion.button>
+            {/* Mobile Controls */}
+            <div className="flex items-center gap-2 md:hidden">
+              <Link
+                to="/cart"
+                aria-label="Shopping cart"
+                className="relative p-2 text-stone-700 hover:text-emerald-700"
+              >
+                <ShoppingCart className="h-5 w-5" />
+                {totalItems > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 bg-emerald-600 text-white text-[10px] font-bold rounded-full h-4 min-w-4 px-1 flex items-center justify-center">
+                    {totalItems}
+                  </span>
+                )}
+              </Link>
+              <motion.button
+                whileTap={{ scale: 0.92 }}
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                aria-label="Toggle navigation menu"
+                className="text-stone-700 hover:text-emerald-700 p-2 rounded-lg hover:bg-stone-100"
+              >
+                {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
+              </motion.button>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Mobile Menu */}
-      <AnimatePresence>
-      {isMenuOpen && (
-        <motion.div 
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: 'auto', opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
-          className="md:hidden bg-white border-t overflow-hidden"
-        >
-          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-            <Link to="/" onClick={() => setIsMenuOpen(false)} className="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-green-50 rounded-md">Home</Link>
-            <Link to="/products" onClick={() => setIsMenuOpen(false)} className="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-green-50 rounded-md">Shop</Link>
-            <Link to="/blog" onClick={() => setIsMenuOpen(false)} className="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-green-50 rounded-md">Blog</Link>
-            <Link to="/subscription" onClick={() => setIsMenuOpen(false)} className="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-green-50 rounded-md">Subscribe</Link>
-            <Link to="/cart" onClick={() => setIsMenuOpen(false)} className="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-green-50 rounded-md">Cart ({cart.length})</Link>
-            {user ? (
-               <Link to="/dashboard" onClick={() => setIsMenuOpen(false)} className="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-green-50 rounded-md">My Dashboard</Link>
-            ) : (
-               <Link to="/login" onClick={() => setIsMenuOpen(false)} className="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-green-50 rounded-md">Login</Link>
-            )}
-          </div>
-        </motion.div>
-      )}
-      </AnimatePresence>
-    </nav>
+        {/* Mobile Drawer */}
+        <AnimatePresence>
+          {isMenuOpen && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="md:hidden bg-white border-t border-stone-200 overflow-hidden"
+            >
+              <div className="px-4 py-3 space-y-1">
+                {NAV_LINKS.map((link) => (
+                  <Link
+                    key={link.path}
+                    to={link.path}
+                    className={`block px-3 py-2.5 text-sm font-medium rounded-lg ${
+                      location.pathname === link.path
+                        ? 'bg-emerald-50 text-emerald-800 font-semibold'
+                        : 'text-stone-700 hover:bg-stone-50'
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+                <div className="pt-2 mt-2 border-t border-stone-100 space-y-1">
+                  {user ? (
+                    <>
+                      <Link
+                        to="/dashboard"
+                        className="block px-3 py-2.5 text-sm font-medium text-stone-700 hover:bg-stone-50 rounded-lg"
+                      >
+                        My Dashboard ({user.name})
+                      </Link>
+                      {user.role === 'admin' && (
+                        <Link
+                          to="/admin"
+                          className="block px-3 py-2.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50 rounded-lg"
+                        >
+                          Admin Panel
+                        </Link>
+                      )}
+                      <button
+                        onClick={logout}
+                        className="w-full text-left px-3 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg"
+                      >
+                        Logout
+                      </button>
+                    </>
+                  ) : (
+                    <Link
+                      to="/login"
+                      className="block px-3 py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 rounded-lg"
+                    >
+                      Sign In
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </nav>
+    </header>
   );
 };
