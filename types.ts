@@ -66,3 +66,18 @@ export interface BlogPost {
   date: string;
   author: string;
 }
+
+export interface Recipe {
+  id: string;
+  title: string;
+  category: 'Quick Stir-Fry' | 'Indian Curries' | 'Comfort & Pasta' | 'Broths & Snacks';
+  prepTime: string;
+  cookTime: string;
+  servings: number;
+  difficulty: 'Easy' | 'Medium';
+  image: string;
+  description: string;
+  productId: string;
+  ingredients: string[];
+  steps: string[];
+}

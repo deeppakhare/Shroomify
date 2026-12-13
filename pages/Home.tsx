@@ -296,10 +296,10 @@ export const Home: React.FC = () => {
               Explore Plans
             </Link>
             <Link
-              to="/about"
+              to="/farm-tour"
               className="px-6 py-3 rounded-xl border border-white/25 text-white font-semibold text-sm hover:bg-white/10 transition-colors"
             >
-              How We Farm
+              Take Virtual Farm Tour
             </Link>
           </div>
         </div>

@@ -20,8 +20,12 @@ A farm-to-table **Oyster Mushroom e-commerce web application** built with React,
   - **Manage Orders**: Inspect incoming customer orders, delivery slots, and totals.
   - **Manage Blog**: Publish new Markdown-formatted articles.
 
-### Content, Subscriptions & B2B
-- **Mushroom Life Blog (`/blog`)**: Expandable articles rendered with `react-markdown` across `Health`, `Recipes`, and `Farming` categories.
+### Content, Learning, Subscriptions & B2B
+- **Chef Recipes Hub (`/recipes`)**: Searchable and filterable oyster mushroom recipes with step-by-step methods and one-click **Add Ingredient** to cart.
+- **DIY Grow Kit Guide (`/grow-guide`)**: Interactive 14-day cultivation timeline, home-spot readiness checklist, and troubleshooting FAQs.
+- **Virtual Farm Tour (`/farm-tour`)**: Interactive 4-stage Pune vertical farming pipeline, sustainability impact metrics, and a weekend farm visit booking form.
+- **Nutrition & Benefits (`/nutrition`)**: Interactive serving nutrition calculator, bioactive compound breakdown, and nutrition-focused product picks.
+- **Mushroom Life Blog (`/blog`)**: Category-filterable articles rendered with `react-markdown` in a reader modal across `Health`, `Recipes`, and `Farming`.
 - **Subscriptions (`/subscription`)**: Weekly (*The Weekend Chef*) and Monthly (*Monthly Health Pack*) recurring mushroom plans.
 - **B2B / Bulk Inquiry (`/bulk`)**: Wholesale inquiry form for restaurants, hotels, and retailers (with optional GSTIN).
 - **Information & Legal (`/about`, `/contact`, `/legal`)**: Farm story and certifications, Pune farm location map and FAQ accordion, plus Privacy, Terms, and Refund policies.
@@ -47,19 +51,24 @@ A farm-to-table **Oyster Mushroom e-commerce web application** built with React,
 ```text
 Shroomify.com/
 ├── components/
-│   └── Navbar.tsx          # Sticky navigation bar, active route indicator, cart badge & mobile menu
+│   ├── Navbar.tsx          # Sticky navigation bar, Explore dropdown, cart badge & mobile drawer
+│   └── Toast.tsx           # Animated toast notifications
 ├── context/
-│   └── ShopContext.tsx     # In-memory state for products, cart, auth, orders, reviews & blogs
+│   └── ShopContext.tsx     # In-memory state for products, cart, auth, orders, reviews, blogs & toasts
 ├── pages/
-│   ├── Admin.tsx           # Admin inventory, order overview & blog publishing panel
-│   ├── Blog.tsx            # Markdown-powered blog listing
-│   ├── Cart.tsx            # Shopping cart & order summary
+│   ├── Admin.tsx           # Admin inventory, order status updates & blog publishing panel
+│   ├── Blog.tsx            # Markdown-powered blog listing with category filters & reader modal
+│   ├── Cart.tsx            # Shopping cart with quantity controls & order summary
 │   ├── Checkout.tsx        # Address, delivery slot & payment checkout flow
 │   ├── Dashboard.tsx       # Customer order tracking, reorder & review modal
+│   ├── FarmTour.tsx        # Interactive 4-stage vertical farm pipeline & visit booking
+│   ├── GrowGuide.tsx       # 14-day DIY grow kit cultivation timeline & readiness check
 │   ├── Home.tsx            # Landing page with hero, certifications & featured items
 │   ├── Login.tsx           # Demo customer/admin sign-in page
+│   ├── Nutrition.tsx       # Interactive serving nutrition calculator & bioactive benefits
 │   ├── ProductDetails.tsx  # Product specs, reviews & recipe inspiration card
-│   ├── Shop.tsx            # Catalog with category & stock filters
+│   ├── Recipes.tsx         # Searchable oyster mushroom recipes with 1-click ingredient add
+│   ├── Shop.tsx            # Catalog with search, sorting, category & stock filters
 │   └── StaticPages.tsx     # About, Contact/FAQ, Subscription, Bulk/B2B & Legal pages
 ├── App.tsx                 # HashRouter routes, animated transitions & Footer
 ├── constants.ts            # Initial seed data for products, subscription plans & blog posts

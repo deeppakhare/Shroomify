@@ -7,29 +7,44 @@ import { motion, AnimatePresence } from 'motion/react';
 const NAV_LINKS = [
   { path: '/', label: 'Home' },
   { path: '/products', label: 'Shop' },
-  { path: '/blog', label: 'Blog' },
+  { path: '/recipes', label: 'Recipes' },
+  { path: '/grow-guide', label: 'Grow Guide' },
   { path: '/subscription', label: 'Subscribe' },
   { path: '/bulk', label: 'B2B / Bulk' },
+];
+
+const EXPLORE_LINKS = [
+  { path: '/farm-tour', label: 'Virtual Farm Tour' },
+  { path: '/nutrition', label: 'Nutrition & Benefits' },
+  { path: '/blog', label: 'Mushroom Life Blog' },
+  { path: '/about', label: 'Our Story' },
+  { path: '/contact', label: 'Contact & FAQs' },
 ];
 
 export const Navbar: React.FC = () => {
   const { cart, user, logout } = useShop();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isExploreOpen, setIsExploreOpen] = useState(false);
   const location = useLocation();
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const exploreRef = useRef<HTMLDivElement>(null);
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   useEffect(() => {
     setIsMenuOpen(false);
     setIsUserMenuOpen(false);
+    setIsExploreOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setIsUserMenuOpen(false);
+      }
+      if (exploreRef.current && !exploreRef.current.contains(e.target as Node)) {
+        setIsExploreOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -40,6 +55,8 @@ export const Navbar: React.FC = () => {
     location.pathname === path
       ? 'text-emerald-700 font-semibold'
       : 'text-stone-600 hover:text-emerald-700 transition-colors';
+
+  const isExploreActive = EXPLORE_LINKS.some((l) => l.path === location.pathname);
 
   return (
     <header className="sticky top-0 z-50">
@@ -71,7 +88,7 @@ export const Navbar: React.FC = () => {
             </Link>
 
             {/* Desktop Nav */}
-            <div className="hidden md:flex items-center space-x-8">
+            <div className="hidden lg:flex items-center space-x-7">
               {NAV_LINKS.map((link) => (
                 <Link key={link.path} to={link.path} className={`relative py-1 text-sm ${isActive(link.path)}`}>
                   {link.label}
@@ -83,10 +100,53 @@ export const Navbar: React.FC = () => {
                   )}
                 </Link>
               ))}
+
+              {/* Explore Dropdown */}
+              <div className="relative" ref={exploreRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsExploreOpen((prev) => !prev)}
+                  aria-expanded={isExploreOpen}
+                  className={`flex items-center gap-1 py-1 text-sm ${
+                    isExploreActive ? 'text-emerald-700 font-semibold' : 'text-stone-600 hover:text-emerald-700'
+                  } transition-colors`}
+                >
+                  <span>Explore</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform ${isExploreOpen ? 'rotate-180' : ''}`}
+                  />
+                </button>
+
+                <AnimatePresence>
+                  {isExploreOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 6, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 6, scale: 0.97 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute left-0 mt-2 w-52 bg-white border border-stone-200 rounded-xl shadow-lg py-1.5 z-50"
+                    >
+                      {EXPLORE_LINKS.map((item) => (
+                        <Link
+                          key={item.path}
+                          to={item.path}
+                          className={`block px-3.5 py-2 text-sm ${
+                            location.pathname === item.path
+                              ? 'bg-emerald-50 text-emerald-800 font-semibold'
+                              : 'text-stone-700 hover:bg-stone-50'
+                          }`}
+                        >
+                          {item.label}
+                        </Link>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             </div>
 
             {/* Right Actions */}
-            <div className="hidden md:flex items-center gap-4">
+            <div className="hidden lg:flex items-center gap-4">
               {user ? (
                 <div className="relative" ref={dropdownRef}>
                   <button
@@ -170,8 +230,8 @@ export const Navbar: React.FC = () => {
               </Link>
             </div>
 
-            {/* Mobile Controls */}
-            <div className="flex items-center gap-2 md:hidden">
+            {/* Mobile / Tablet Controls */}
+            <div className="flex items-center gap-2 lg:hidden">
               <Link
                 to="/cart"
                 aria-label="Shopping cart"
@@ -204,9 +264,9 @@ export const Navbar: React.FC = () => {
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="md:hidden bg-white border-t border-stone-200 overflow-hidden"
+              className="lg:hidden bg-white border-t border-stone-200 overflow-hidden"
             >
-              <div className="px-4 py-3 space-y-1">
+              <div className="px-4 py-3 space-y-1 max-h-[80vh] overflow-y-auto">
                 {NAV_LINKS.map((link) => (
                   <Link
                     key={link.path}
@@ -220,6 +280,26 @@ export const Navbar: React.FC = () => {
                     {link.label}
                   </Link>
                 ))}
+
+                <div className="pt-2 mt-2 border-t border-stone-100">
+                  <p className="px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-stone-400">
+                    Explore
+                  </p>
+                  {EXPLORE_LINKS.map((link) => (
+                    <Link
+                      key={link.path}
+                      to={link.path}
+                      className={`block px-3 py-2 text-sm font-medium rounded-lg ${
+                        location.pathname === link.path
+                          ? 'bg-emerald-50 text-emerald-800 font-semibold'
+                          : 'text-stone-700 hover:bg-stone-50'
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+
                 <div className="pt-2 mt-2 border-t border-stone-100 space-y-1">
                   {user ? (
                     <>

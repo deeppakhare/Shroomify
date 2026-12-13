@@ -14,6 +14,10 @@ import { Login } from './pages/Login';
 import { Dashboard } from './pages/Dashboard';
 import { Admin } from './pages/Admin';
 import { Blog } from './pages/Blog';
+import { Recipes } from './pages/Recipes';
+import { GrowGuide } from './pages/GrowGuide';
+import { FarmTour } from './pages/FarmTour';
+import { Nutrition } from './pages/Nutrition';
 import { About, Contact, Subscription, BulkInquiry, Legal } from './pages/StaticPages';
 
 const ScrollToTop = () => {
@@ -44,21 +48,24 @@ const Footer = () => (
       </div>
 
       <div>
-        <h4 className="text-sm font-semibold uppercase tracking-wider text-white mb-4">Explore</h4>
+        <h4 className="text-sm font-semibold uppercase tracking-wider text-white mb-4">Shop &amp; Learn</h4>
         <ul className="space-y-2.5 text-sm text-stone-400">
           <li><Link to="/products" className="hover:text-emerald-400 transition-colors">Shop Mushrooms</Link></li>
+          <li><Link to="/recipes" className="hover:text-emerald-400 transition-colors">Chef Recipes</Link></li>
+          <li><Link to="/grow-guide" className="hover:text-emerald-400 transition-colors">DIY Grow Kit Guide</Link></li>
+          <li><Link to="/nutrition" className="hover:text-emerald-400 transition-colors">Nutrition &amp; Benefits</Link></li>
           <li><Link to="/subscription" className="hover:text-emerald-400 transition-colors">Weekly Subscriptions</Link></li>
-          <li><Link to="/bulk" className="hover:text-emerald-400 transition-colors">B2B / Wholesale</Link></li>
-          <li><Link to="/blog" className="hover:text-emerald-400 transition-colors">Recipes &amp; Blog</Link></li>
         </ul>
       </div>
 
       <div>
         <h4 className="text-sm font-semibold uppercase tracking-wider text-white mb-4">Company</h4>
         <ul className="space-y-2.5 text-sm text-stone-400">
+          <li><Link to="/farm-tour" className="hover:text-emerald-400 transition-colors">Virtual Farm Tour</Link></li>
           <li><Link to="/about" className="hover:text-emerald-400 transition-colors">Our Farm &amp; Story</Link></li>
+          <li><Link to="/blog" className="hover:text-emerald-400 transition-colors">Mushroom Blog</Link></li>
+          <li><Link to="/bulk" className="hover:text-emerald-400 transition-colors">B2B / Wholesale</Link></li>
           <li><Link to="/contact" className="hover:text-emerald-400 transition-colors">Contact &amp; FAQs</Link></li>
-          <li><Link to="/dashboard" className="hover:text-emerald-400 transition-colors">Track Your Order</Link></li>
           <li><Link to="/legal" className="hover:text-emerald-400 transition-colors">Privacy, Terms &amp; Refunds</Link></li>
         </ul>
       </div>
@@ -100,6 +107,10 @@ const AnimatedRoutes = () => {
         <Route path="/" element={<Home />} />
         <Route path="/products" element={<Shop />} />
         <Route path="/product/:id" element={<ProductDetails />} />
+        <Route path="/recipes" element={<Recipes />} />
+        <Route path="/grow-guide" element={<GrowGuide />} />
+        <Route path="/farm-tour" element={<FarmTour />} />
+        <Route path="/nutrition" element={<Nutrition />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/login" element={<Login />} />
