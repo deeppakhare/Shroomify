@@ -123,4 +123,4 @@ Shroomify.com/
 
 - **Customer Flow**: Visit `/login` and enter any email address to sign in as a customer. Browse `/products`, add items to the cart, complete `/checkout`, and track or review your orders on `/dashboard`.
 - **Admin Flow**: On `/login`, check **Log in as Admin (Demo Mode)** before signing in to access `/admin` from the user menu.
-- **Prototype Scope**: Application state (cart, orders, stock changes, new products, reviews, and blog posts) is stored in memory via `ShopContext` and resets on page reload. Payment processing and delivery slot booking are simulated on the client, and the AI recipe generator hook in `pages/ProductDetails.tsx` is currently a UI placeholder awaiting a backend/service implementation.
+- **Prototype Scope**: Catalog changes, cart, promo codes, wishlist, orders, subscriptions, reviews, and blog posts are persisted locally in `localStorage` via `ShopContext` (with a one-click **Reset Demo Data** action on the Dashboard and Admin Panel). Payment processing and delivery slot booking are simulated on the client, and the recipe inspiration card in `pages/ProductDetails.tsx` serves curated recipes offline.

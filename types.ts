@@ -56,6 +56,25 @@ export interface SubscriptionPlan {
   description: string;
 }
 
+export interface ActiveSubscription {
+  id: string;
+  planId: string;
+  planName: string;
+  frequency: 'Weekly' | 'Monthly';
+  price: number;
+  status: 'Active' | 'Paused';
+  nextDelivery: string;
+  userId: string;
+}
+
+export interface PromoCode {
+  code: string;
+  type: 'percent' | 'flat';
+  value: number;
+  minTotal: number;
+  label: string;
+}
+
 export interface BlogPost {
   id: string;
   title: string;

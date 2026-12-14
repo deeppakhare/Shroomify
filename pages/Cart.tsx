@@ -1,12 +1,27 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Trash2, ArrowLeft, Plus, Minus, ShoppingBag, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Trash2, ArrowLeft, Plus, Minus, ShoppingBag, ShieldCheck, ArrowRight, Tag, X } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
+import { PROMO_CODES } from '../constants';
 import { motion } from 'motion/react';
 
 export const Cart: React.FC = () => {
-  const { cart, products, updateCartQuantity, removeFromCart, clearCart, getCartTotal } = useShop();
+  const {
+    cart,
+    products,
+    updateCartQuantity,
+    removeFromCart,
+    clearCart,
+    getCartTotal,
+    appliedPromo,
+    applyPromoCode,
+    removePromoCode,
+    getDiscountAmount,
+    getFinalTotal,
+  } = useShop();
   const navigate = useNavigate();
+  const [promoInput, setPromoInput] = useState('');
+  const [promoFeedback, setPromoFeedback] = useState<string | null>(null);
 
   if (cart.length === 0) {
     return (
@@ -29,6 +44,16 @@ export const Cart: React.FC = () => {
   }
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const discount = getDiscountAmount();
+  const finalTotal = getFinalTotal();
+
+  const handleApplyPromo = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!promoInput.trim()) return;
+    const res = applyPromoCode(promoInput);
+    setPromoFeedback(res.ok ? null : res.message);
+    if (res.ok) setPromoInput('');
+  };
 
   return (
     <motion.div
@@ -121,32 +146,100 @@ export const Cart: React.FC = () => {
         </div>
 
         <div className="lg:col-span-5 mt-8 lg:mt-0">
-          <div className="bg-white border border-stone-200 rounded-2xl p-6 sm:p-8 shadow-xs sticky top-28">
-            <h2 className="text-xl font-bold text-stone-900 mb-5">Order Summary</h2>
-            <div className="space-y-3.5 text-sm">
-              <div className="flex items-center justify-between text-stone-600">
-                <p>Subtotal ({totalItems} items)</p>
-                <p className="font-semibold text-stone-900">₹{getCartTotal()}</p>
+          <div className="bg-white border border-stone-200 rounded-2xl p-6 sm:p-8 shadow-xs sticky top-28 space-y-6">
+            <div>
+              <h2 className="text-xl font-bold text-stone-900 mb-4">Order Summary</h2>
+
+              {/* Promo Code Box */}
+              <div className="mb-5 p-3.5 rounded-xl bg-stone-50 border border-stone-200">
+                <p className="text-xs font-semibold text-stone-700 flex items-center gap-1.5 mb-2">
+                  <Tag className="h-3.5 w-3.5 text-emerald-700" /> Have a promo code?
+                </p>
+
+                {appliedPromo ? (
+                  <div className="flex items-center justify-between bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-lg">
+                    <span className="text-xs font-bold text-emerald-800">
+                      {appliedPromo} applied (−₹{discount})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={removePromoCode}
+                      aria-label="Remove promo code"
+                      className="text-emerald-700 hover:text-emerald-950"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <form onSubmit={handleApplyPromo} className="flex gap-2">
+                      <input
+                        type="text"
+                        value={promoInput}
+                        onChange={(e) => setPromoInput(e.target.value)}
+                        placeholder="Enter code (e.g. FRESH10)"
+                        className="flex-1 px-3 py-2 text-xs bg-white border border-stone-300 rounded-lg uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+                      />
+                      <button
+                        type="submit"
+                        className="px-3.5 py-2 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold transition-colors"
+                      >
+                        Apply
+                      </button>
+                    </form>
+                    {promoFeedback && (
+                      <p className="text-[11px] text-red-600 mt-1.5">{promoFeedback}</p>
+                    )}
+                    <div className="flex flex-wrap gap-1.5 mt-2.5">
+                      {PROMO_CODES.map((p) => (
+                        <button
+                          key={p.code}
+                          type="button"
+                          onClick={() => {
+                            const res = applyPromoCode(p.code);
+                            setPromoFeedback(res.ok ? null : res.message);
+                          }}
+                          className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-stone-200 text-stone-600 hover:border-emerald-500 hover:text-emerald-700"
+                        >
+                          {p.code}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
               </div>
-              <div className="flex items-center justify-between text-stone-600">
-                <p>Same-Day Pune Delivery</p>
-                <p className="font-semibold text-emerald-700">Free</p>
-              </div>
-              <div className="border-t border-stone-200 pt-4 flex items-center justify-between">
-                <p className="text-base font-bold text-stone-900">Order Total</p>
-                <p className="text-2xl font-bold text-emerald-800">₹{getCartTotal()}</p>
+
+              <div className="space-y-3 text-sm">
+                <div className="flex items-center justify-between text-stone-600">
+                  <p>Subtotal ({totalItems} items)</p>
+                  <p className="font-semibold text-stone-900">₹{getCartTotal()}</p>
+                </div>
+                {discount > 0 && (
+                  <div className="flex items-center justify-between text-emerald-700">
+                    <p>Promo Discount ({appliedPromo})</p>
+                    <p className="font-semibold">−₹{discount}</p>
+                  </div>
+                )}
+                <div className="flex items-center justify-between text-stone-600">
+                  <p>Same-Day Pune Delivery</p>
+                  <p className="font-semibold text-emerald-700">Free</p>
+                </div>
+                <div className="border-t border-stone-200 pt-4 flex items-center justify-between">
+                  <p className="text-base font-bold text-stone-900">Order Total</p>
+                  <p className="text-2xl font-bold text-emerald-800">₹{finalTotal}</p>
+                </div>
               </div>
             </div>
 
             <button
               onClick={() => navigate('/checkout')}
-              className="mt-6 w-full inline-flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl py-3.5 px-4 text-base font-semibold shadow-sm transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl py-3.5 px-4 text-base font-semibold shadow-sm transition-colors"
             >
               Proceed to Checkout
               <ArrowRight className="h-4 w-4" />
             </button>
 
-            <div className="mt-4 flex items-center justify-center gap-2 text-xs text-stone-500">
+            <div className="flex items-center justify-center gap-2 text-xs text-stone-500">
               <ShieldCheck className="h-4 w-4 text-emerald-700" />
               <span>Harvested fresh after order confirmation</span>
             </div>

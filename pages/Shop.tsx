@@ -1,13 +1,13 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ShoppingBag, Filter, Search, X } from 'lucide-react';
+import { ShoppingBag, Filter, Search, X, Heart } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import { motion, AnimatePresence } from 'motion/react';
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'rating';
 
 export const Shop: React.FC = () => {
-  const { products, addToCart } = useShop();
+  const { products, addToCart, toggleWishlist, isWishlisted } = useShop();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [showInStockOnly, setShowInStockOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -192,33 +192,44 @@ export const Shop: React.FC = () => {
                     key={product.id}
                     className="bg-white border border-stone-200 rounded-2xl overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col group"
                   >
-                    <Link to={`/product/${product.id}`} className="block">
-                      <div className="relative aspect-[4/3] bg-stone-100 overflow-hidden">
+                    <div className="relative aspect-[4/3] bg-stone-100 overflow-hidden">
+                      <Link to={`/product/${product.id}`} className="block w-full h-full">
                         <img
                           src={product.image}
                           alt={product.name}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
-                        {product.stock === 0 ? (
-                          <div className="absolute inset-0 bg-stone-950/55 backdrop-blur-[1px] flex items-center justify-center">
-                            <span className="bg-stone-900 text-white px-3.5 py-1.5 font-bold text-xs tracking-wider uppercase rounded-full">
-                              Out of Stock
+                      </Link>
+                      {product.stock === 0 ? (
+                        <div className="absolute inset-0 bg-stone-950/55 backdrop-blur-[1px] flex items-center justify-center pointer-events-none">
+                          <span className="bg-stone-900 text-white px-3.5 py-1.5 font-bold text-xs tracking-wider uppercase rounded-full">
+                            Out of Stock
+                          </span>
+                        </div>
+                      ) : (
+                        <>
+                          <span className="absolute top-3 left-3 bg-white/90 backdrop-blur-xs px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-stone-700 rounded-full pointer-events-none">
+                            {product.category}
+                          </span>
+                          {product.stock < 20 && (
+                            <span className="absolute bottom-3 left-3 bg-amber-500 text-stone-950 px-2.5 py-1 text-[11px] font-bold rounded-full pointer-events-none">
+                              {product.stock} left
                             </span>
-                          </div>
-                        ) : (
-                          <>
-                            <span className="absolute top-3 left-3 bg-white/90 backdrop-blur-xs px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-stone-700 rounded-full">
-                              {product.category}
-                            </span>
-                            {product.stock < 20 && (
-                              <span className="absolute top-3 right-3 bg-amber-500 text-stone-950 px-2.5 py-1 text-[11px] font-bold rounded-full">
-                                {product.stock} left
-                              </span>
-                            )}
-                          </>
-                        )}
-                      </div>
-                    </Link>
+                          )}
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => toggleWishlist(product.id)}
+                        aria-label={isWishlisted(product.id) ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+                        className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white backdrop-blur-xs flex items-center justify-center shadow-xs transition-colors"
+                      >
+                        <Heart
+                          size={15}
+                          className={isWishlisted(product.id) ? 'text-red-500 fill-red-500' : 'text-stone-600'}
+                        />
+                      </button>
+                    </div>
 
                     <div className="p-5 flex-1 flex flex-col">
                       <div className="flex items-center gap-1.5 mb-1.5">

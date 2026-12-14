@@ -12,6 +12,7 @@ import {
   ChevronRight,
   Truck,
   Leaf,
+  Heart,
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import ReactMarkdown from 'react-markdown';
@@ -39,7 +40,7 @@ const RECIPE_SUGGESTIONS: Record<string, string[]> = {
 export const ProductDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { products, addToCart } = useShop();
+  const { products, addToCart, toggleWishlist, isWishlisted } = useShop();
   const [recipe, setRecipe] = useState<string | null>(null);
   const [recipeIndex, setRecipeIndex] = useState(0);
   const [loadingRecipe, setLoadingRecipe] = useState(false);
@@ -170,6 +171,19 @@ export const ProductDetails: React.FC = () => {
             >
               <ShoppingCart className="mr-2 h-5 w-5" />
               {product.stock === 0 ? 'Out of Stock' : `Add to Cart • ₹${product.price * quantity}`}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => toggleWishlist(product.id)}
+              aria-label={isWishlisted(product.id) ? 'Remove from wishlist' : 'Save to wishlist'}
+              className={`h-12 w-12 rounded-xl border flex items-center justify-center transition-colors flex-shrink-0 ${
+                isWishlisted(product.id)
+                  ? 'border-red-200 bg-red-50 text-red-500'
+                  : 'border-stone-300 bg-white text-stone-600 hover:border-stone-400'
+              }`}
+            >
+              <Heart className={`h-5 w-5 ${isWishlisted(product.id) ? 'fill-red-500' : ''}`} />
             </button>
           </div>
 

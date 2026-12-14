@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useShop } from '../context/ShopContext';
 import { Product, BlogPost, Order } from '../types';
-import { Package, ShoppingBag, FileText, AlertTriangle, ShieldCheck, IndianRupee } from 'lucide-react';
+import { Package, ShoppingBag, FileText, AlertTriangle, ShieldCheck, IndianRupee, RefreshCw } from 'lucide-react';
 
 export const Admin: React.FC = () => {
-  const { user, orders, addProduct, products, updateProductStock, updateOrderStatus, addBlog } = useShop();
+  const { user, orders, addProduct, products, updateProductStock, updateOrderStatus, addBlog, resetDemoData } = useShop();
   const [activeTab, setActiveTab] = useState<'products' | 'orders' | 'blog'>('products');
 
   const [newProduct, setNewProduct] = useState<Partial<Product>>({
@@ -101,11 +101,20 @@ export const Admin: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="mb-8">
-        <span className="text-xs font-bold uppercase tracking-widest text-emerald-700">
-          Operations Console
-        </span>
-        <h1 className="text-3xl font-bold text-stone-900 mt-1">Farm Admin Panel</h1>
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span className="text-xs font-bold uppercase tracking-widest text-emerald-700">
+            Operations Console
+          </span>
+          <h1 className="text-3xl font-bold text-stone-900 mt-1">Farm Admin Panel</h1>
+        </div>
+        <button
+          type="button"
+          onClick={resetDemoData}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-stone-700 hover:bg-stone-100 transition-colors"
+        >
+          <RefreshCw className="h-3.5 w-3.5" /> Reset Demo Data
+        </button>
       </div>
 
       {/* KPI Cards */}

@@ -4,7 +4,7 @@ import { useShop } from '../context/ShopContext';
 import { Clock, CreditCard, Banknote, Smartphone, Lock, ShoppingBag, CheckCircle } from 'lucide-react';
 
 export const Checkout: React.FC = () => {
-  const { user, cart, getCartTotal, placeOrder } = useShop();
+  const { user, cart, getCartTotal, getDiscountAmount, getFinalTotal, appliedPromo, placeOrder } = useShop();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
 
@@ -227,7 +227,7 @@ export const Checkout: React.FC = () => {
               }`}
             >
               <CheckCircle className="h-5 w-5" />
-              {loading ? 'Confirming Your Harvest...' : `Confirm & Pay ₹${getCartTotal()}`}
+              {loading ? 'Confirming Your Harvest...' : `Confirm & Pay ₹${getFinalTotal()}`}
             </button>
           </form>
         </div>
@@ -259,13 +259,19 @@ export const Checkout: React.FC = () => {
                 <p>Subtotal</p>
                 <p className="font-medium text-stone-900">₹{getCartTotal()}</p>
               </div>
+              {getDiscountAmount() > 0 && (
+                <div className="flex justify-between text-emerald-700">
+                  <p>Promo ({appliedPromo})</p>
+                  <p className="font-semibold">−₹{getDiscountAmount()}</p>
+                </div>
+              )}
               <div className="flex justify-between text-stone-600">
                 <p>Delivery</p>
                 <p className="text-emerald-700 font-semibold">Free</p>
               </div>
               <div className="flex justify-between text-base font-bold text-stone-900 pt-3 border-t border-stone-200">
                 <p>Total</p>
-                <p className="text-xl text-emerald-800">₹{getCartTotal()}</p>
+                <p className="text-xl text-emerald-800">₹{getFinalTotal()}</p>
               </div>
             </div>
           </div>

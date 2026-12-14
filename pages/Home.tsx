@@ -1,11 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Truck, Award, Leaf, ShieldCheck, Sun, Droplets, ShoppingBag, Sparkles, Clock } from 'lucide-react';
+import { ArrowRight, Truck, Award, Leaf, ShieldCheck, Sun, Droplets, ShoppingBag, Sparkles, Clock, Heart } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import { motion } from 'motion/react';
 
 export const Home: React.FC = () => {
-  const { products, addToCart } = useShop();
+  const { products, addToCart, toggleWishlist, isWishlisted } = useShop();
   const featured = products.slice(0, 3);
 
   const containerVariants = {
@@ -209,21 +209,34 @@ export const Home: React.FC = () => {
               transition={{ delay: index * 0.08 }}
               className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-xs hover:shadow-lg transition-all flex flex-col group"
             >
-              <Link to={`/product/${product.id}`} className="block relative aspect-[4/3] bg-stone-100 overflow-hidden">
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <span className="absolute top-3 left-3 bg-white/90 backdrop-blur-xs text-stone-800 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider rounded-full">
+              <div className="relative aspect-[4/3] bg-stone-100 overflow-hidden">
+                <Link to={`/product/${product.id}`} className="block w-full h-full">
+                  <img
+                    src={product.image}
+                    alt={product.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </Link>
+                <span className="absolute top-3 left-3 bg-white/90 backdrop-blur-xs text-stone-800 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider rounded-full pointer-events-none">
                   {product.category}
                 </span>
+                <button
+                  type="button"
+                  onClick={() => toggleWishlist(product.id)}
+                  aria-label={isWishlisted(product.id) ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+                  className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white backdrop-blur-xs flex items-center justify-center shadow-xs transition-colors"
+                >
+                  <Heart
+                    size={15}
+                    className={isWishlisted(product.id) ? 'text-red-500 fill-red-500' : 'text-stone-600'}
+                  />
+                </button>
                 {product.stock > 0 && product.stock < 20 && (
-                  <span className="absolute top-3 right-3 bg-amber-500 text-stone-950 text-[11px] font-bold px-2.5 py-1 rounded-full">
+                  <span className="absolute bottom-3 left-3 bg-amber-500 text-stone-950 text-[11px] font-bold px-2.5 py-1 rounded-full pointer-events-none">
                     Only {product.stock} Left
                   </span>
                 )}
-              </Link>
+              </div>
 
               <div className="p-5 flex-1 flex flex-col">
                 <div className="flex items-center justify-between gap-2 mb-1.5">

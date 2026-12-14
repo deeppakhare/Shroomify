@@ -1,4 +1,4 @@
-import { Product, SubscriptionPlan, BlogPost, Recipe } from './types';
+import { Product, SubscriptionPlan, BlogPost, Recipe, PromoCode } from './types';
 
 export const INITIAL_PRODUCTS: Product[] = [
   {
@@ -93,6 +93,68 @@ export const INITIAL_PRODUCTS: Product[] = [
     rating: 4.7,
     reviews: 42,
     reviewsList: []
+  },
+  {
+    id: '6',
+    name: 'Fresh Pink Oyster Mushrooms',
+    price: 220,
+    category: 'Fresh',
+    image: 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&q=80&w=800',
+    description: 'Vibrant coral-pink oyster clusters with a meaty, savory-crisp bite when pan-seared. Harvested fresh at dawn.',
+    nutrition: 'Rich in antioxidants, iron, and natural B-vitamins.',
+    stock: 35,
+    harvestDate: 'Daily Morning',
+    shelfLife: '4-5 Days',
+    storage: 'Refrigerate in breathable paper bag',
+    rating: 4.9,
+    reviews: 67,
+    reviewsList: []
+  },
+  {
+    id: '7',
+    name: 'Golden Oyster Mushrooms (200g)',
+    price: 240,
+    category: 'Fresh',
+    image: 'https://images.unsplash.com/photo-1504285519393-270f23d24227?auto=format&fit=crop&q=80&w=800',
+    description: 'Delicate bright yellow oyster clusters with a subtle nutty aroma—gourmet favorite for risottos and butter roasts.',
+    nutrition: 'High in ergothioneine and dietary fiber.',
+    stock: 16,
+    harvestDate: 'Daily Morning',
+    shelfLife: '4-5 Days',
+    storage: 'Refrigerate in paper bag',
+    rating: 4.8,
+    reviews: 51,
+    reviewsList: []
+  },
+  {
+    id: '8',
+    name: 'Crispy Oyster Mushroom Chips',
+    price: 160,
+    category: 'Pantry',
+    image: 'https://images.unsplash.com/photo-1584270354949-c26b0d5b4a0c?auto=format&fit=crop&q=80&w=800',
+    description: 'Vacuum-cooked crunchy oyster mushroom crisps lightly dusted with roasted cumin and Himalayan pink salt.',
+    nutrition: 'Low-oil plant snack, 6g protein per pack.',
+    stock: 80,
+    shelfLife: '6 Months',
+    storage: 'Reseal pouch in cool dry place',
+    rating: 4.7,
+    reviews: 94,
+    reviewsList: []
+  },
+  {
+    id: '9',
+    name: 'Twin DIY Mushroom Grow Kit',
+    price: 899,
+    category: 'Kits',
+    image: 'https://images.unsplash.com/photo-1632297746476-857c154379a5?auto=format&fit=crop&q=80&w=800',
+    description: 'Two pre-colonized grey & pink oyster blocks with spray mister and illustrated guide—ideal for families and gifting.',
+    nutrition: 'Yields up to 1.2kg across multiple flushes.',
+    stock: 18,
+    shelfLife: 'Start within 2 weeks',
+    storage: 'Cool shaded spot away from direct sunlight',
+    rating: 4.9,
+    reviews: 78,
+    reviewsList: []
   }
 ];
 
@@ -143,6 +205,36 @@ export const INITIAL_BLOGS: BlogPost[] = [
     content: '1. **Cut**: Make a generic X cut on the plastic bag. 2. **Spray**: Mist water 3 times a day. 3. **Wait**: In 7-10 days, you will see pinheads. 4. **Harvest**: Twist and pull when caps uncurl.',
     date: '2024-02-28',
     author: 'Farm Manager'
+  },
+  {
+    id: 'b4',
+    title: 'Oyster vs. Button Mushrooms: What Changes in Your Kitchen?',
+    category: 'Health',
+    image: 'https://images.unsplash.com/photo-1595503487376-b5b6070632a9?auto=format&fit=crop&q=80&w=800',
+    excerpt: 'Why chefs and nutritionists increasingly reach for fresh oyster clusters over standard button mushrooms.',
+    content: 'While white button mushrooms are mild and high in moisture, **oyster mushrooms** cook faster, crisp up cleanly at the edges, and pack higher beta-glucan and ergothioneine levels. Tear them by hand along the gills instead of slicing for maximum surface texture.',
+    date: '2024-04-04',
+    author: 'Chef Anjali'
+  },
+  {
+    id: 'b5',
+    title: 'Zero-Waste Composting: What to Do After Flush 3',
+    category: 'Farming',
+    image: 'https://images.unsplash.com/photo-1626202377852-c6cb9269550c?auto=format&fit=crop&q=80&w=800',
+    excerpt: 'Turn your finished DIY grow block into rich organic fertilizer for balcony herbs and terrace gardens.',
+    content: 'Once your grow kit finishes its 2–3 harvests, crumble the mycelium-bound wheat straw into potting soil at a 1:3 ratio. **Spent mushroom substrate** boosts moisture retention and feeds beneficial soil microbes for tomatoes, tulsi, and chillies.',
+    date: '2024-04-12',
+    author: 'Farm Manager'
+  },
+  {
+    id: 'b6',
+    title: 'Crispy Tandoori Oyster Skewers in 20 Minutes',
+    category: 'Recipes',
+    image: 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&q=80&w=800',
+    excerpt: 'Smoky hung-curd marinade meets meaty oyster clusters—a crowd-pleasing high-protein starter.',
+    content: 'Whisk **hung curd, Kashmiri chilli, roasted jeera, kasuri methi, and mustard oil**. Coat torn grey or pink oyster clusters for 10 minutes, thread onto skewers, and roast in an air fryer or tawa at high heat for 8 minutes until charred at the tips.',
+    date: '2024-04-19',
+    author: 'Chef Anjali'
   }
 ];
 
@@ -293,5 +385,123 @@ export const INITIAL_RECIPES: Recipe[] = [
       'Blend on high for 30–40 seconds until smooth and frothy.',
       'Pour into a tall glass and enjoy immediately after training.'
     ]
+  },
+  {
+    id: 'rec7',
+    title: 'Smoky Tandoori Pink Oyster Tikka',
+    category: 'Indian Curries',
+    prepTime: '15 mins',
+    cookTime: '10 mins',
+    servings: 2,
+    difficulty: 'Easy',
+    image: 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&q=80&w=800',
+    description: 'Charred yogurt-spiced pink oyster clusters served with mint chutney and pickled onions.',
+    productId: '6',
+    ingredients: [
+      '200g Fresh Pink Oyster Mushrooms, large clusters',
+      '½ cup thick hung curd',
+      '1 tsp Kashmiri red chilli, ½ tsp garam masala, ½ tsp ajwain',
+      '1 tbsp mustard oil & 1 tsp ginger-garlic paste',
+      'Lemon juice & chaat masala to finish'
+    ],
+    steps: [
+      'Whisk hung curd, spices, ginger-garlic paste, salt, and mustard oil into a thick tikka marinade.',
+      'Gently coat the pink oyster clusters and rest 10 minutes.',
+      'Sear on a hot cast-iron tawa or air-fry at 200°C for 8–10 minutes until lightly charred.',
+      'Sprinkle chaat masala and lemon juice; serve immediately with mint chutney.'
+    ]
+  },
+  {
+    id: 'rec8',
+    title: 'Golden Oyster & Herb Butter Risotto',
+    category: 'Comfort & Pasta',
+    prepTime: '10 mins',
+    cookTime: '22 mins',
+    servings: 2,
+    difficulty: 'Medium',
+    image: 'https://images.unsplash.com/photo-1504285519393-270f23d24227?auto=format&fit=crop&q=80&w=800',
+    description: 'Creamy short-grain risotto crowned with nutty, pan-crisped golden oyster mushrooms.',
+    productId: '7',
+    ingredients: [
+      '200g Golden Oyster Mushrooms',
+      '1 cup arborio or ambemohar short-grain rice',
+      '3 cups warm vegetable stock',
+      '2 tbsp butter, 1 finely diced shallot, fresh thyme'
+    ],
+    steps: [
+      'Pan-sear golden oysters in half the butter with thyme until crisp; set aside.',
+      'Sauté shallot, toast rice 2 minutes, and ladle in warm stock gradually while stirring.',
+      'When rice is creamy and al dente, fold in remaining butter and top with crisp golden oysters.'
+    ]
+  },
+  {
+    id: 'rec9',
+    title: 'Crispy Indo-Chinese Mushroom Manchurian',
+    category: 'Quick Stir-Fry',
+    prepTime: '10 mins',
+    cookTime: '12 mins',
+    servings: 3,
+    difficulty: 'Easy',
+    image: 'https://images.unsplash.com/photo-1595503487376-b5b6070632a9?auto=format&fit=crop&q=80&w=800',
+    description: 'Crunchy battered oyster bites tossed in a garlicky soy-chilli spring onion glaze.',
+    productId: '1',
+    ingredients: [
+      '250g Fresh Grey Oyster Mushrooms, torn',
+      '3 tbsp cornflour + 2 tbsp maida + ½ tsp black pepper',
+      '1 tbsp finely chopped garlic, ginger & green chillies',
+      '1.5 tbsp soy sauce, 1 tbsp chilli sauce & spring onion greens'
+    ],
+    steps: [
+      'Coat mushrooms in a light batter of cornflour, maida, salt, and pepper; crisp in shallow oil or air fryer.',
+      'Flash-fry garlic, ginger, and chillies in a wok for 30 seconds.',
+      'Add sauces and a splash of water to glaze, then toss crisp mushrooms and spring onions to coat.'
+    ]
+  },
+  {
+    id: 'rec10',
+    title: '5-Minute Crunchy Mushroom Chaat Bowl',
+    category: 'Broths & Snacks',
+    prepTime: '5 mins',
+    cookTime: '0 mins',
+    servings: 2,
+    difficulty: 'Easy',
+    image: 'https://images.unsplash.com/photo-1584270354949-c26b0d5b4a0c?auto=format&fit=crop&q=80&w=800',
+    description: 'Zero-cook evening snack tossing crunchy oyster mushroom chips with pomegranate, onion, and lemon.',
+    productId: '8',
+    ingredients: [
+      '1 pack Shroomify Crispy Oyster Mushroom Chips',
+      '¼ cup finely diced red onion & tomato',
+      '2 tbsp pomegranate seeds & chopped coriander',
+      '½ tsp chaat masala & fresh lime juice'
+    ],
+    steps: [
+      'Empty Crispy Oyster Mushroom Chips into a mixing bowl right before serving.',
+      'Toss gently with diced onion, tomato, pomegranate, coriander, chaat masala, and lime juice.',
+      'Serve immediately while extra crunchy.'
+    ]
   }
+];
+
+export const PROMO_CODES: PromoCode[] = [
+  {
+    code: 'FRESH10',
+    type: 'percent',
+    value: 10,
+    minTotal: 0,
+    label: '10% off your entire order',
+  },
+  {
+    code: 'GROW15',
+    type: 'percent',
+    value: 15,
+    minTotal: 450,
+    label: '15% off orders above ₹450',
+  },
+  {
+    code: 'SHROOM50',
+    type: 'flat',
+    value: 50,
+    minTotal: 300,
+    label: 'Flat ₹50 off orders above ₹300',
+  },
 ];

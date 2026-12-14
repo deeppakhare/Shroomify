@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { SUBSCRIPTION_PLANS } from '../constants';
 import { ChevronDown, MapPin, Mail, Phone, CheckCircle, ShieldCheck, Leaf, Recycle } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
@@ -163,13 +164,8 @@ export const Contact: React.FC = () => (
 );
 
 export const Subscription: React.FC = () => {
-  const { showToast } = useShop();
-  const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
-
-  const handleSubscribe = (planId: string, planName: string) => {
-    setSelectedPlanId(planId);
-    showToast(`Subscribed to "${planName}" (Demo preview)`, 'success');
-  };
+  const { subscriptions, subscribeToPlan, user } = useShop();
+  const ownerId = user?.id ?? 'demo-user';
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
@@ -188,7 +184,9 @@ export const Subscription: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
         {SUBSCRIPTION_PLANS.map((plan, index) => {
           const isPopular = index === 1;
-          const isSubscribed = selectedPlanId === plan.id;
+          const isSubscribed = subscriptions.some(
+            (s) => s.planId === plan.id && (s.userId === ownerId || s.userId === 'demo-user')
+          );
           return (
             <div
               key={plan.id}
@@ -227,17 +225,22 @@ export const Subscription: React.FC = () => {
                 </ul>
               </div>
 
-              <button
-                type="button"
-                onClick={() => handleSubscribe(plan.id, plan.name)}
-                className={`mt-8 w-full rounded-xl py-3 text-sm font-semibold transition-colors ${
-                  isSubscribed
-                    ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
-                    : 'bg-emerald-700 hover:bg-emerald-800 text-white'
-                }`}
-              >
-                {isSubscribed ? 'Selected Plan ✓' : 'Subscribe Now'}
-              </button>
+              {isSubscribed ? (
+                <Link
+                  to="/dashboard"
+                  className="mt-8 w-full text-center rounded-xl py-3 text-sm font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300 hover:bg-emerald-200 transition-colors"
+                >
+                  Active Plan ✓ — Manage in Dashboard
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => subscribeToPlan(plan)}
+                  className="mt-8 w-full rounded-xl py-3 text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors"
+                >
+                  Subscribe Now
+                </button>
+              )}
             </div>
           );
         })}

@@ -1,7 +1,21 @@
 import React, { useState } from 'react';
 import { useShop } from '../context/ShopContext';
 import { Link } from 'react-router-dom';
-import { Package, Truck, CheckCircle, Clock, RefreshCw, Star, Image as ImageIcon, X, Lock } from 'lucide-react';
+import {
+  Package,
+  Truck,
+  CheckCircle,
+  Clock,
+  RefreshCw,
+  Star,
+  Image as ImageIcon,
+  X,
+  Lock,
+  Heart,
+  ShoppingBag,
+  Calendar,
+  Trash2,
+} from 'lucide-react';
 import { Order, Product } from '../types';
 
 const OrderStatusStepper = ({ status }: { status: Order['status'] }) => {
@@ -11,9 +25,7 @@ const OrderStatusStepper = ({ status }: { status: Order['status'] }) => {
   return (
     <div className="w-full py-5">
       <div className="relative flex items-center justify-between">
-        {/* Background track */}
         <div className="absolute left-4 right-4 top-4 h-1 bg-stone-200 z-0 rounded-full" />
-        {/* Active progress track */}
         <div
           className="absolute left-4 top-4 h-1 bg-emerald-600 z-0 rounded-full transition-all duration-500"
           style={{ width: `calc(${(currentStepIndex / (steps.length - 1)) * 100}% - 2rem)` }}
@@ -159,7 +171,21 @@ const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, productName,
 };
 
 export const Dashboard: React.FC = () => {
-  const { user, orders, addToCart, addReview } = useShop();
+  const {
+    user,
+    orders,
+    products,
+    wishlist,
+    subscriptions,
+    addToCart,
+    toggleWishlist,
+    addReview,
+    toggleSubscriptionStatus,
+    skipNextDelivery,
+    cancelSubscription,
+    resetDemoData,
+  } = useShop();
+  const [activeTab, setActiveTab] = useState<'orders' | 'wishlist' | 'subscriptions'>('orders');
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [selectedProductForReview, setSelectedProductForReview] = useState<Product | null>(null);
 
@@ -170,7 +196,9 @@ export const Dashboard: React.FC = () => {
           <Lock className="h-6 w-6" />
         </div>
         <h2 className="text-xl font-bold text-stone-900 mb-2">Sign in to view your dashboard</h2>
-        <p className="text-sm text-stone-600 mb-6">Track active harvests, reorder favorites, and leave product reviews.</p>
+        <p className="text-sm text-stone-600 mb-6">
+          Track active harvests, manage subscriptions, and view your saved wishlist.
+        </p>
         <Link
           to="/login"
           className="inline-block w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition-colors"
@@ -182,6 +210,10 @@ export const Dashboard: React.FC = () => {
   }
 
   const myOrders = orders.filter((o) => o.userId === user.id);
+  const wishlistedProducts = products.filter((p) => wishlist.includes(p.id));
+  const mySubscriptions = subscriptions.filter(
+    (s) => s.userId === user.id || s.userId === 'demo-user'
+  );
 
   const handleReorder = (order: Order) => {
     order.items.forEach((item) => addToCart(item, item.quantity));
@@ -215,7 +247,9 @@ export const Dashboard: React.FC = () => {
             Account Overview
           </span>
           <h1 className="text-3xl font-bold text-stone-900 mt-1">My Dashboard</h1>
-          <p className="mt-1 text-sm text-stone-600">Manage your fresh orders, reorders, and reviews.</p>
+          <p className="mt-1 text-sm text-stone-600">
+            Manage your fresh orders, saved wishlist, and recurring subscriptions.
+          </p>
         </div>
         <Link
           to="/products"
@@ -226,84 +260,254 @@ export const Dashboard: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Recent Orders */}
+        {/* Main Column */}
         <div className="lg:col-span-2 space-y-6">
-          <h2 className="text-xl font-bold text-stone-900">Order History ({myOrders.length})</h2>
-          {myOrders.length === 0 ? (
-            <div className="bg-white p-10 rounded-2xl text-center border border-dashed border-stone-300">
-              <p className="text-stone-600 mb-5">You haven&apos;t placed any orders yet.</p>
-              <Link
-                to="/products"
-                className="inline-flex items-center px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 transition-colors"
-              >
-                Start Shopping
-              </Link>
+          {/* Tabs */}
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveTab('orders')}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                activeTab === 'orders'
+                  ? 'bg-stone-900 text-white'
+                  : 'bg-white border border-stone-200 text-stone-700 hover:bg-stone-100'
+              }`}
+            >
+              <Package className="h-4 w-4" /> Orders ({myOrders.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('wishlist')}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                activeTab === 'wishlist'
+                  ? 'bg-stone-900 text-white'
+                  : 'bg-white border border-stone-200 text-stone-700 hover:bg-stone-100'
+              }`}
+            >
+              <Heart className="h-4 w-4" /> Wishlist ({wishlistedProducts.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('subscriptions')}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                activeTab === 'subscriptions'
+                  ? 'bg-stone-900 text-white'
+                  : 'bg-white border border-stone-200 text-stone-700 hover:bg-stone-100'
+              }`}
+            >
+              <Calendar className="h-4 w-4" /> Subscriptions ({mySubscriptions.length})
+            </button>
+          </div>
+
+          {activeTab === 'orders' && (
+            <div className="space-y-6">
+              {myOrders.length === 0 ? (
+                <div className="bg-white p-10 rounded-2xl text-center border border-dashed border-stone-300">
+                  <p className="text-stone-600 mb-5">You haven&apos;t placed any orders yet.</p>
+                  <Link
+                    to="/products"
+                    className="inline-flex items-center px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 transition-colors"
+                  >
+                    Start Shopping
+                  </Link>
+                </div>
+              ) : (
+                myOrders.map((order) => (
+                  <div
+                    key={order.id}
+                    className="bg-white rounded-2xl overflow-hidden border border-stone-200 shadow-xs"
+                  >
+                    <div className="px-6 py-4 border-b border-stone-100 bg-stone-50/70 flex flex-wrap justify-between items-center gap-3">
+                      <div>
+                        <p className="text-sm text-stone-600">
+                          Placed on <span className="font-semibold text-stone-900">{order.date}</span>
+                        </p>
+                        <p className="text-xs text-stone-400">Order #{order.id.slice(-6)}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-base font-bold text-stone-900">₹{order.total}</p>
+                        <button
+                          onClick={() => handleReorder(order)}
+                          className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1 mt-0.5"
+                        >
+                          <RefreshCw size={12} /> Reorder All
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="px-6 py-5">
+                      <OrderStatusStepper status={order.status} />
+
+                      <div className="mt-5 pt-5 border-t border-stone-100 grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                          <h4 className="text-xs font-bold text-stone-400 uppercase tracking-wider mb-2.5">
+                            Items
+                          </h4>
+                          <ul className="text-sm text-stone-700 space-y-2.5">
+                            {order.items.map((item, idx) => (
+                              <li key={idx} className="flex justify-between items-center gap-2">
+                                <span className="font-medium text-stone-800">
+                                  {item.name} × {item.quantity}
+                                </span>
+                                <button
+                                  onClick={() => openReviewModal(item)}
+                                  className="text-xs font-medium bg-stone-100 hover:bg-emerald-50 hover:text-emerald-800 px-2.5 py-1 rounded-lg text-stone-700 transition-colors"
+                                >
+                                  Rate &amp; Review
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div>
+                          <h4 className="text-xs font-bold text-stone-400 uppercase tracking-wider mb-2.5">
+                            Delivery Details
+                          </h4>
+                          <p className="text-sm text-stone-700">{order.address}</p>
+                          <p className="text-sm text-stone-600 mt-1">
+                            <span className="font-medium text-stone-800">Slot:</span> {order.deliverySlot}
+                          </p>
+                          <p className="text-sm text-stone-600 mt-1">
+                            <span className="font-medium text-stone-800">Payment:</span> {order.paymentMethod}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
-          ) : (
-            myOrders.map((order) => (
-              <div
-                key={order.id}
-                className="bg-white rounded-2xl overflow-hidden border border-stone-200 shadow-xs"
-              >
-                <div className="px-6 py-4 border-b border-stone-100 bg-stone-50/70 flex flex-wrap justify-between items-center gap-3">
-                  <div>
-                    <p className="text-sm text-stone-600">
-                      Placed on <span className="font-semibold text-stone-900">{order.date}</span>
-                    </p>
-                    <p className="text-xs text-stone-400">Order #{order.id.slice(-6)}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-base font-bold text-stone-900">₹{order.total}</p>
-                    <button
-                      onClick={() => handleReorder(order)}
-                      className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1 mt-0.5"
+          )}
+
+          {activeTab === 'wishlist' && (
+            <div>
+              {wishlistedProducts.length === 0 ? (
+                <div className="bg-white p-10 rounded-2xl text-center border border-dashed border-stone-300">
+                  <Heart className="h-8 w-8 text-stone-300 mx-auto mb-3" />
+                  <p className="text-stone-600 mb-5">No saved items in your wishlist yet.</p>
+                  <Link
+                    to="/products"
+                    className="inline-flex items-center px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 transition-colors"
+                  >
+                    Explore Shop
+                  </Link>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  {wishlistedProducts.map((product) => (
+                    <div
+                      key={product.id}
+                      className="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-xs flex flex-col"
                     >
-                      <RefreshCw size={12} /> Reorder All
-                    </button>
-                  </div>
+                      <Link to={`/product/${product.id}`} className="aspect-[16/10] bg-stone-100 block">
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className="w-full h-full object-cover"
+                        />
+                      </Link>
+                      <div className="p-4 flex-1 flex flex-col">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                          {product.category}
+                        </span>
+                        <Link to={`/product/${product.id}`}>
+                          <h3 className="text-base font-bold text-stone-900 mt-0.5 hover:text-emerald-700">
+                            {product.name}
+                          </h3>
+                        </Link>
+                        <p className="text-sm font-bold text-stone-900 mt-1">₹{product.price}</p>
+                        <div className="mt-4 pt-3 border-t border-stone-100 flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => addToCart(product)}
+                            disabled={product.stock === 0}
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold disabled:opacity-40"
+                          >
+                            <ShoppingBag className="h-3.5 w-3.5" /> Add to Cart
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleWishlist(product.id)}
+                            aria-label={`Remove ${product.name} from wishlist`}
+                            className="p-2 rounded-xl border border-stone-200 text-stone-500 hover:text-red-600 hover:bg-red-50"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
+              )}
+            </div>
+          )}
 
-                <div className="px-6 py-5">
-                  <OrderStatusStepper status={order.status} />
-
-                  <div className="mt-5 pt-5 border-t border-stone-100 grid grid-cols-1 md:grid-cols-2 gap-6">
+          {activeTab === 'subscriptions' && (
+            <div className="space-y-4">
+              {mySubscriptions.length === 0 ? (
+                <div className="bg-white p-10 rounded-2xl text-center border border-dashed border-stone-300">
+                  <Calendar className="h-8 w-8 text-stone-300 mx-auto mb-3" />
+                  <p className="text-stone-600 mb-5">You have no active mushroom subscriptions.</p>
+                  <Link
+                    to="/subscription"
+                    className="inline-flex items-center px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 transition-colors"
+                  >
+                    Browse Subscription Plans
+                  </Link>
+                </div>
+              ) : (
+                mySubscriptions.map((sub) => (
+                  <div
+                    key={sub.id}
+                    className="bg-white border border-stone-200 rounded-2xl p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
                     <div>
-                      <h4 className="text-xs font-bold text-stone-400 uppercase tracking-wider mb-2.5">
-                        Items
-                      </h4>
-                      <ul className="text-sm text-stone-700 space-y-2.5">
-                        {order.items.map((item, idx) => (
-                          <li key={idx} className="flex justify-between items-center gap-2">
-                            <span className="font-medium text-stone-800">
-                              {item.name} × {item.quantity}
-                            </span>
-                            <button
-                              onClick={() => openReviewModal(item)}
-                              className="text-xs font-medium bg-stone-100 hover:bg-emerald-50 hover:text-emerald-800 px-2.5 py-1 rounded-lg text-stone-700 transition-colors"
-                            >
-                              Rate &amp; Review
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
+                      <div className="flex items-center gap-2.5">
+                        <h3 className="text-lg font-bold text-stone-900">{sub.planName}</h3>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                            sub.status === 'Active'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-amber-100 text-amber-800'
+                          }`}
+                        >
+                          {sub.status}
+                        </span>
+                      </div>
+                      <p className="text-sm text-stone-600 mt-1">
+                        ₹{sub.price} / {sub.frequency.toLowerCase()} • Next box:{' '}
+                        <span className="font-semibold text-stone-900">{sub.nextDelivery}</span>
+                      </p>
                     </div>
 
-                    <div>
-                      <h4 className="text-xs font-bold text-stone-400 uppercase tracking-wider mb-2.5">
-                        Delivery Details
-                      </h4>
-                      <p className="text-sm text-stone-700">{order.address}</p>
-                      <p className="text-sm text-stone-600 mt-1">
-                        <span className="font-medium text-stone-800">Slot:</span> {order.deliverySlot}
-                      </p>
-                      <p className="text-sm text-stone-600 mt-1">
-                        <span className="font-medium text-stone-800">Payment:</span> {order.paymentMethod}
-                      </p>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => toggleSubscriptionStatus(sub.id)}
+                        className="px-3 py-2 rounded-xl border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-100"
+                      >
+                        {sub.status === 'Active' ? 'Pause' : 'Resume'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => skipNextDelivery(sub.id)}
+                        className="px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                      >
+                        Skip Next
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => cancelSubscription(sub.id)}
+                        className="px-3 py-2 rounded-xl border border-red-200 text-xs font-semibold text-red-600 hover:bg-red-50"
+                      >
+                        Cancel
+                      </button>
                     </div>
                   </div>
-                </div>
-              </div>
-            ))
+                ))
+              )}
+            </div>
           )}
         </div>
 
@@ -326,6 +530,16 @@ export const Dashboard: React.FC = () => {
                   {user.role}
                 </span>
               </div>
+            </div>
+
+            <div className="mt-5 pt-4 border-t border-stone-100">
+              <button
+                type="button"
+                onClick={resetDemoData}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-100 transition-colors"
+              >
+                <RefreshCw className="h-3.5 w-3.5" /> Reset Demo Data
+              </button>
             </div>
           </div>
 
