@@ -15,33 +15,17 @@ import {
   Heart,
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
+import { generateMushroomRecipe } from '../services/geminiService';
 import ReactMarkdown from 'react-markdown';
 import { motion } from 'motion/react';
-
-const RECIPE_SUGGESTIONS: Record<string, string[]> = {
-  Fresh: [
-    `### Crispy Garlic Butter Oyster Mushrooms\n**Prep:** 5 mins • **Cook:** 10 mins\n\n- Tear **200g fresh grey oyster mushrooms** into bite-sized strips.\n- Heat **1 tbsp butter + 1 tsp oil** in a pan until sizzling.\n- Sear mushrooms undisturbed for 3 mins until golden-brown edges form.\n- Toss with **5 cloves minced garlic**, cracked black pepper, pinch of salt, and fresh coriander.`,
-    `### South Indian Mushroom Pepper Fry\n**Prep:** 10 mins • **Cook:** 12 mins\n\n- Sauté **1 sliced onion**, curry leaves, and ginger-garlic paste in coconut oil.\n- Add **250g torn oyster mushrooms**, ½ tsp turmeric, and 1 tsp freshly crushed black pepper.\n- Cook on high flame for 6–7 mins until dry and roasted. Serve hot with parotta or steamed rice.`,
-  ],
-  Dried: [
-    `### Smoky Umami Mushroom Rasam / Broth\n**Prep:** 20 mins (soak) • **Cook:** 15 mins\n\n- Rehydrate **30g dried oyster mushrooms** in warm water for 20 mins; reserve the aromatic soaking liquid.\n- Simmer the broth with crushed tomatoes, cumin, black pepper, garlic, and tamarind.\n- Slice the rehydrated mushrooms, add to the pot, and finish with a mustard-curry leaf tadka.`,
-  ],
-  Kits: [
-    `### Chef Tip for Your First Harvest\nOnce your DIY Grow Kit produces its first flush in 7–10 days:\n\n- Harvest clusters by twisting gently at the base before the cap edges flatten.\n- Pan-sear fresh clusters in **ghee and cumin** for a 5-minute protein-rich side dish.`,
-  ],
-  Pantry: [
-    `### Spicy Mushroom Pickle Avocado / Paratha Bowl\n**Prep:** 5 mins\n\n- Pair **1 tbsp Spicy Mushroom Pickle** with warm aloo or paneer parathas and curd.\n- Or spoon over steamed jeera rice with a drizzle of ghee for an instant umami comfort meal.`,
-  ],
-  Health: [
-    `### Spiced Cocoa & Mushroom Protein Smoothie\n**Prep:** 3 mins\n\n- Blend **1 scoop Mushroom Protein Powder**, 1 frozen banana, 250ml almond or oat milk, 1 tsp unsweetened cocoa, and a pinch of cinnamon.\n- Enjoy chilled post-workout for 20g plant protein + immunity support.`,
-  ],
-};
 
 export const ProductDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { products, addToCart, toggleWishlist, isWishlisted } = useShop();
   const [recipe, setRecipe] = useState<string | null>(null);
+  const [recipeSource, setRecipeSource] = useState<'gemini' | 'curated' | null>(null);
+  const [pantryInput, setPantryInput] = useState('');
   const [recipeIndex, setRecipeIndex] = useState(0);
   const [loadingRecipe, setLoadingRecipe] = useState(false);
   const [activeTab, setActiveTab] = useState<'desc' | 'specs' | 'reviews'>('desc');
@@ -64,14 +48,18 @@ export const ProductDetails: React.FC = () => {
     );
   }
 
-  const handleGetRecipe = () => {
+  const handleGetRecipe = async () => {
     setLoadingRecipe(true);
-    const pool = RECIPE_SUGGESTIONS[product.category] || RECIPE_SUGGESTIONS.Fresh;
-    window.setTimeout(() => {
-      setRecipe(pool[recipeIndex % pool.length]);
-      setRecipeIndex((prev) => prev + 1);
-      setLoadingRecipe(false);
-    }, 450);
+    const result = await generateMushroomRecipe(
+      product.name,
+      product.category,
+      pantryInput,
+      recipeIndex
+    );
+    setRecipe(result.text);
+    setRecipeSource(result.source);
+    setRecipeIndex((prev) => prev + 1);
+    setLoadingRecipe(false);
   };
 
   return (
@@ -301,21 +289,36 @@ export const ProductDetails: React.FC = () => {
             </div>
           </div>
 
-          {/* Chef Recipe Inspiration Card */}
+          {/* AI Chef Recipe Inspiration Card */}
           <div className="mt-4 p-6 bg-gradient-to-br from-emerald-50 via-stone-50 to-amber-50 rounded-2xl border border-emerald-200/70">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
               <h3 className="text-base font-bold text-stone-900 flex items-center gap-2">
                 <ChefHat className="text-emerald-700 h-5 w-5" />
-                Chef&apos;s Kitchen Inspiration
+                AI Chef&apos;s Kitchen Inspiration
               </h3>
+              {recipeSource && (
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white border border-emerald-200 text-emerald-800">
+                  {recipeSource === 'gemini' ? 'Powered by Gemini AI' : 'Shroomify Chef Kitchen'}
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2 mb-3">
+              <input
+                type="text"
+                value={pantryInput}
+                onChange={(e) => setPantryInput(e.target.value)}
+                placeholder="Optional: ingredients you have (e.g. garlic, paneer, butter)"
+                className="flex-1 px-3.5 py-2 text-xs sm:text-sm bg-white border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+              />
               <button
                 type="button"
                 onClick={handleGetRecipe}
                 disabled={loadingRecipe}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 disabled:opacity-60 transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 disabled:opacity-60 transition-colors flex-shrink-0"
               >
                 <Sparkles className="h-3.5 w-3.5" />
-                {loadingRecipe ? 'Cooking up idea...' : recipe ? 'Try Another Recipe' : 'Suggest Recipe'}
+                {loadingRecipe ? 'Cooking up idea...' : recipe ? 'Generate Another' : 'Suggest Recipe'}
               </button>
             </div>
 
@@ -323,15 +326,19 @@ export const ProductDetails: React.FC = () => {
               <div className="prose prose-sm prose-stone max-w-none bg-white p-4 rounded-xl border border-stone-200/80 shadow-xs mt-3">
                 <ReactMarkdown>{recipe}</ReactMarkdown>
                 <button
-                  onClick={() => setRecipe(null)}
+                  onClick={() => {
+                    setRecipe(null);
+                    setRecipeSource(null);
+                  }}
                   className="mt-3 text-xs text-stone-500 hover:text-stone-800 underline"
                 >
                   Clear recipe
                 </button>
               </div>
             ) : (
-              <p className="text-sm text-stone-600">
-                Not sure how to cook {product.name}? Click <span className="font-semibold text-emerald-800">Suggest Recipe</span> for a quick Indian-style preparation.
+              <p className="text-xs sm:text-sm text-stone-600">
+                Enter what&apos;s in your fridge or leave blank and click{' '}
+                <span className="font-semibold text-emerald-800">Suggest Recipe</span> for an instant Indian-style recipe.
               </p>
             )}
           </div>

@@ -13,7 +13,9 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import ReactMarkdown from 'react-markdown';
 import { useShop } from '../context/ShopContext';
+import { askGrowCoach } from '../services/geminiService';
 
 interface GrowPhase {
   id: string;
@@ -96,6 +98,21 @@ export const GrowGuide: React.FC = () => {
   const { products, addToCart } = useShop();
   const [activePhaseId, setActivePhaseId] = useState<string>(GROW_PHASES[0].id);
   const [checkedIds, setCheckedIds] = useState<string[]>(['light', 'spray']);
+  const [coachQuestion, setCoachQuestion] = useState('');
+  const [coachReply, setCoachReply] = useState<string | null>(null);
+  const [coachSource, setCoachSource] = useState<'gemini' | 'curated' | null>(null);
+  const [askingCoach, setAskingCoach] = useState(false);
+
+  const handleAskCoach = async (questionText: string) => {
+    const q = questionText.trim();
+    if (!q) return;
+    setAskingCoach(true);
+    setCoachQuestion(q);
+    const res = await askGrowCoach(q);
+    setCoachReply(res.text);
+    setCoachSource(res.source);
+    setAskingCoach(false);
+  };
 
   const growKit = products.find((p) => p.id === '3');
   const activePhase = GROW_PHASES.find((p) => p.id === activePhaseId) || GROW_PHASES[0];
@@ -342,6 +359,74 @@ export const GrowGuide: React.FC = () => {
           </Link>
         </div>
       </div>
+
+      {/* Interactive Ask Grow AI Coach */}
+      <section className="mt-10 bg-gradient-to-br from-emerald-50 via-white to-amber-50/70 border border-emerald-200 rounded-3xl p-6 sm:p-8 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-widest text-emerald-700 flex items-center gap-1.5">
+              <Sparkles className="h-3.5 w-3.5" /> Interactive Support
+            </span>
+            <h2 className="text-2xl font-bold text-stone-900 mt-1">Ask Shroomify Grow AI</h2>
+          </div>
+          {coachSource && (
+            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-white border border-emerald-200 text-emerald-800">
+              {coachSource === 'gemini' ? 'Powered by Gemini AI' : 'Farm Coach Knowledge Base'}
+            </span>
+          )}
+        </div>
+
+        <p className="text-sm text-stone-600 mb-4">
+          Noticing unusual growth, dry edges, or wondering when to start Flush 2? Ask a question below.
+        </p>
+
+        <div className="flex flex-wrap gap-2 mb-4">
+          {[
+            'White fuzz on substrate — is it safe?',
+            'Cap edges look dry or slightly yellow',
+            'How do I start Flush 2?',
+            'Long stems with small caps',
+          ].map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              onClick={() => handleAskCoach(preset)}
+              className="px-3 py-1.5 rounded-full bg-white border border-stone-200 hover:border-emerald-500 text-xs font-medium text-stone-700 hover:text-emerald-800 transition-colors"
+            >
+              {preset}
+            </button>
+          ))}
+        </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleAskCoach(coachQuestion);
+          }}
+          className="flex flex-col sm:flex-row gap-3"
+        >
+          <input
+            type="text"
+            value={coachQuestion}
+            onChange={(e) => setCoachQuestion(e.target.value)}
+            placeholder="Describe what you see on your grow block..."
+            className="flex-1 px-4 py-2.5 text-sm bg-white border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+          />
+          <button
+            type="submit"
+            disabled={askingCoach || !coachQuestion.trim()}
+            className="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold disabled:opacity-50 transition-colors"
+          >
+            {askingCoach ? 'Checking...' : 'Ask Coach'}
+          </button>
+        </form>
+
+        {coachReply && (
+          <div className="mt-5 p-5 bg-white rounded-2xl border border-stone-200 prose prose-sm prose-stone max-w-none">
+            <ReactMarkdown>{coachReply}</ReactMarkdown>
+          </div>
+        )}
+      </section>
     </motion.div>
   );
 };
