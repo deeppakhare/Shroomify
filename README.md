@@ -1,5 +1,7 @@
 # Shroomify India
 
+## Live Link :- https://shroomify-rho.vercel.app/
+
 A farm-to-table **Oyster Mushroom e-commerce web application** built with React, TypeScript, Vite, and Tailwind CSS. Designed around an urban vertical farm in Hinjewadi, Pune, the application provides a full storefront experience—from browsing fresh harvests and DIY grow kits to checkout, order tracking, Markdown blogging, and an admin management panel.
 
 ---
