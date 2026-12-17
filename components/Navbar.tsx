@@ -300,39 +300,7 @@ export const Navbar: React.FC = () => {
                   ))}
                 </div>
 
-                <div className="pt-2 mt-2 border-t border-stone-100 space-y-1">
-                  {user ? (
-                    <>
-                      <Link
-                        to="/dashboard"
-                        className="block px-3 py-2.5 text-sm font-medium text-stone-700 hover:bg-stone-50 rounded-lg"
-                      >
-                        My Dashboard ({user.name})
-                      </Link>
-                      {user.role === 'admin' && (
-                        <Link
-                          to="/admin"
-                          className="block px-3 py-2.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50 rounded-lg"
-                        >
-                          Admin Panel
-                        </Link>
-                      )}
-                      <button
-                        onClick={logout}
-                        className="w-full text-left px-3 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg"
-                      >
-                        Logout
-                      </button>
-                    </>
-                  ) : (
-                    <Link
-                      to="/login"
-                      className="block px-3 py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 rounded-lg"
-                    >
-                      Sign In
-                    </Link>
-                  )}
-                </div>
+                
               </div>
             </motion.div>
           )}
