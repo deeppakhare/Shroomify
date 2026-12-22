@@ -73,8 +73,11 @@ interface ShopContextType {
   skipNextDelivery: (subId: string) => void;
   cancelSubscription: (subId: string) => void;
   addProduct: (product: Product) => void;
+  updateProduct: (product: Product) => void;
+  deleteProduct: (productId: string) => void;
   updateProductStock: (productId: string, newStock: number) => void;
   addBlog: (blog: BlogPost) => void;
+  deleteBlog: (blogId: string) => void;
   addReview: (productId: string, review: Review) => void;
   getCartTotal: () => number;
   resetDemoData: () => void;
@@ -346,6 +349,19 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     showToast(`Added "${product.name}" to catalog`, 'success');
   };
 
+  const updateProduct = (updated: Product) => {
+    setProducts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+    showToast(`Updated "${updated.name}"`, 'success');
+  };
+
+  const deleteProduct = (productId: string) => {
+    const target = products.find((p) => p.id === productId);
+    setProducts((prev) => prev.filter((p) => p.id !== productId));
+    setCart((prev) => prev.filter((c) => c.id !== productId));
+    setWishlist((prev) => prev.filter((id) => id !== productId));
+    showToast(`Deleted "${target?.name || 'product'}"`, 'info');
+  };
+
   const updateProductStock = (productId: string, newStock: number) => {
     setProducts((prev) =>
       prev.map((p) => (p.id === productId ? { ...p, stock: newStock } : p))
@@ -355,6 +371,11 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const addBlog = (blog: BlogPost) => {
     setBlogs((prev) => [blog, ...prev]);
     showToast(`Published "${blog.title}"`, 'success');
+  };
+
+  const deleteBlog = (blogId: string) => {
+    setBlogs((prev) => prev.filter((b) => b.id !== blogId));
+    showToast('Blog post deleted', 'info');
   };
 
   const addReview = (productId: string, review: Review) => {
@@ -425,8 +446,11 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         skipNextDelivery,
         cancelSubscription,
         addProduct,
+        updateProduct,
+        deleteProduct,
         updateProductStock,
         addBlog,
+        deleteBlog,
         addReview,
         getCartTotal,
         resetDemoData,

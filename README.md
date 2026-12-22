@@ -17,10 +17,11 @@ A farm-to-table **Oyster Mushroom e-commerce web application** built with React,
 ### Customer & Admin Portals
 - **Demo Authentication (`/login`)**: Email-based demo login with an optional **Admin Mode** toggle for testing role-based routes.
 - **Customer Dashboard (`/dashboard`)**: View order history with a 5-stage fulfillment stepper (`Received` → `Harvested` → `Packed` → `Shipped` → `Delivered`), one-click **Reorder**, and a **Rate & Review** modal supporting star ratings and optional image uploads.
-- **Farm Admin Panel (`/admin`)**: Role-gated dashboard with tabs to:
-  - **Manage Inventory**: Add new products to the catalog and adjust stock levels (`+10` / `-10`).
-  - **Manage Orders**: Inspect incoming customer orders, delivery slots, and totals.
-  - **Manage Blog**: Publish new Markdown-formatted articles.
+- **Farm Admin Panel (`/admin`)**: Role-gated operations console with KPI cards and 4 tabs:
+  - **Overview & Analytics**: Category stock health bars, order fulfillment pipeline counts, and a 1-click restock queue for low-stock SKUs.
+  - **Inventory**: Search/filter products, add or edit SKUs with live preview, adjust stock (`±10`), and delete products with inline confirmation.
+  - **Orders**: Filter by status or search ID/address, update fulfillment stages, or advance orders with 1-click stage buttons.
+  - **Blog & Content**: Publish Markdown posts with a live preview toggle and manage/delete published articles.
 
 ### Content, Learning, Subscriptions & B2B
 - **Chef Recipes Hub (`/recipes`)**: Searchable and filterable oyster mushroom recipes with step-by-step methods and one-click **Add Ingredient** to cart.
@@ -56,9 +57,11 @@ Shroomify.com/
 │   ├── Navbar.tsx          # Sticky navigation bar, Explore dropdown, cart badge & mobile drawer
 │   └── Toast.tsx           # Animated toast notifications
 ├── context/
-│   └── ShopContext.tsx     # In-memory state for products, cart, auth, orders, reviews, blogs & toasts
+│   └── ShopContext.tsx     # localStorage-persisted state for products, cart, promos, wishlist, subscriptions, orders & blogs
+├── services/
+│   └── geminiService.ts    # Gemini AI recipe & grow-coach helpers with curated offline fallbacks
 ├── pages/
-│   ├── Admin.tsx           # Admin inventory, order status updates & blog publishing panel
+│   ├── Admin.tsx           # Admin analytics, inventory CRUD, order fulfillment & blog management console
 │   ├── Blog.tsx            # Markdown-powered blog listing with category filters & reader modal
 │   ├── Cart.tsx            # Shopping cart with quantity controls & order summary
 │   ├── Checkout.tsx        # Address, delivery slot & payment checkout flow
