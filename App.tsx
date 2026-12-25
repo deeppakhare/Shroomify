@@ -6,6 +6,8 @@ import { ShopProvider } from './context/ShopContext';
 import { Navbar } from './components/Navbar';
 import { CartDrawer } from './components/CartDrawer';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { MobileNav } from './components/MobileNav';
+import { BackToTop } from './components/BackToTop';
 import { PageLoader } from './components/PageLoader';
 import { ToastContainer } from './components/Toast';
 import { Home } from './pages/Home';
@@ -55,7 +57,7 @@ const ScrollToTop = () => {
 };
 
 const Footer = () => (
-  <footer className="bg-stone-950 text-stone-300 border-t border-stone-800 mt-auto">
+  <footer className="bg-stone-950 text-stone-300 border-t border-stone-800 mt-auto pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
       <div>
         <div className="flex items-center gap-2 text-white mb-4">
@@ -169,6 +171,8 @@ const AppShell = () => {
       </main>
       <Footer />
       <CartDrawer />
+      <MobileNav />
+      <BackToTop />
       <ToastContainer />
     </div>
   );
