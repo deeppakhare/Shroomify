@@ -4,10 +4,16 @@ import { ArrowRight, Truck, Award, Leaf, ShieldCheck, Sun, Droplets, Sparkles } 
 import { ProductCard } from '../components/ProductCard';
 import { RecentlyViewed } from '../components/RecentlyViewed';
 import { useShop } from '../context/ShopContext';
+import { usePageMeta } from '../utils/seo';
 import { motion } from 'motion/react';
 
 export const Home: React.FC = () => {
   const { products } = useShop();
+  usePageMeta({
+    title: 'Farm-Fresh Oyster Mushrooms in Pune',
+    description:
+      'Order farm-fresh, pesticide-free oyster mushrooms, DIY grow kits and pantry staples from our Hinjewadi vertical farm. Harvested daily at 5 AM and delivered free across Pune.',
+  });
   const featured = products.slice(0, 3);
   const categories = Array.from(new Set(products.map((product) => product.category)));
 

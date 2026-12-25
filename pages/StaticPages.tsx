@@ -3,8 +3,15 @@ import { Link } from 'react-router-dom';
 import { SUBSCRIPTION_PLANS } from '../constants';
 import { ChevronDown, MapPin, Mail, Phone, CheckCircle, ShieldCheck, Leaf, Recycle } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
+import { usePageMeta } from '../utils/seo';
 
-export const About: React.FC = () => (
+export const About: React.FC = () => {
+  usePageMeta({
+    title: 'Our Farm & Story',
+    description:
+      'From a small garage in Pune to a climate-controlled vertical farm — how Shroomify grows pesticide-free oyster mushrooms on upcycled agricultural substrate.',
+  });
+  return (
   <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12">
     <div className="text-center mb-10">
       <span className="text-xs font-bold uppercase tracking-widest text-emerald-700">
@@ -66,9 +73,16 @@ export const About: React.FC = () => (
       </div>
     </div>
   </div>
-);
+  );
+};
 
-export const Contact: React.FC = () => (
+export const Contact: React.FC = () => {
+  usePageMeta({
+    title: 'Contact & FAQs',
+    description:
+      'Get in touch with the Shroomify Pune farm team, find visit directions and read answers to common delivery, storage and grow kit questions.',
+  });
+  return (
   <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12">
     <div className="text-center mb-10">
       <span className="text-xs font-bold uppercase tracking-widest text-emerald-700">
@@ -161,9 +175,15 @@ export const Contact: React.FC = () => (
       </div>
     </div>
   </div>
-);
+  );
+};
 
 export const Subscription: React.FC = () => {
+  usePageMeta({
+    title: 'Weekly & Monthly Subscriptions',
+    description:
+      'Never run out of fresh mushrooms with The Weekend Chef weekly box or the Monthly Health Pack — flexible recurring Pune deliveries with pause and skip controls.',
+  });
   const { subscriptions, subscribeToPlan, user } = useShop();
   const ownerId = user?.id ?? 'demo-user';
 
@@ -250,6 +270,11 @@ export const Subscription: React.FC = () => {
 };
 
 export const BulkInquiry: React.FC = () => {
+  usePageMeta({
+    title: 'B2B & Bulk Orders',
+    description:
+      'Partner with Shroomify for wholesale oyster mushrooms, restaurant supply and retail packs across Pune. Send a bulk inquiry with your monthly volume.',
+  });
   const { showToast } = useShop();
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({
@@ -374,7 +399,13 @@ export const BulkInquiry: React.FC = () => {
   );
 };
 
-export const Legal: React.FC = () => (
+export const Legal: React.FC = () => {
+  usePageMeta({
+    title: 'Privacy, Terms & Refunds',
+    description:
+      'Read the Shroomify India privacy policy, terms of service, refund and return policy, and shipping information.',
+  });
+  return (
   <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12">
     <h1 className="text-3xl font-bold text-stone-900 mb-8">Legal &amp; Policies</h1>
 
@@ -410,4 +441,5 @@ export const Legal: React.FC = () => (
       </section>
     </div>
   </div>
-);
+  );
+};

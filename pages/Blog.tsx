@@ -17,6 +17,7 @@ import {
 import ReactMarkdown from 'react-markdown';
 import { AnimatePresence, motion } from 'motion/react';
 import { BlogPost } from '../types';
+import { usePageMeta } from '../utils/seo';
 
 const SAVED_BLOGS_KEY = 'shroomify_v1_saved_blogs';
 
@@ -27,6 +28,11 @@ function estimateReadTime(content: string): string {
 }
 
 export const Blog: React.FC = () => {
+  usePageMeta({
+    title: 'Mushroom Life Blog',
+    description:
+      'Recipes, health guides and farming stories from the Shroomify Pune vertical farm.',
+  });
   const { blogs, showToast } = useShop();
   const [selectedCategory, setSelectedCategory] = useState<'All' | 'Saved' | BlogPost['category']>(
     'All'

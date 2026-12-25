@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useShop } from '../context/ShopContext';
+import { usePageMeta } from '../utils/seo';
 
 interface FarmStage {
   id: string;
@@ -92,6 +93,11 @@ const FARM_STAGES: FarmStage[] = [
 const TOUR_SLOTS = ['Sat • 9:00 AM', 'Sat • 4:30 PM', 'Sun • 9:00 AM', 'Sun • 4:30 PM'];
 
 export const FarmTour: React.FC = () => {
+  usePageMeta({
+    title: 'Virtual Farm Tour',
+    description:
+      'Step inside our Hinjewadi, Pune vertical farm — substrate prep, climate-controlled fruiting rooms, dawn harvest and sustainable packaging. Book a weekend visit.',
+  });
   const { showToast } = useShop();
   const [activeStageIndex, setActiveStageIndex] = useState(0);
   const [visitBooked, setVisitBooked] = useState(false);

@@ -16,10 +16,16 @@ import {
 import { useShop } from '../context/ShopContext';
 import { OrderStatusStepper } from '../components/OrderStatusStepper';
 import { SmartImage } from '../components/SmartImage';
+import { usePageMeta } from '../utils/seo';
 
 const formatPrice = (value: number) => `₹${value}`;
 
 export const OrderConfirmation: React.FC = () => {
+  usePageMeta({
+    title: 'Order Confirmed',
+    description: 'Your Shroomify harvest order is confirmed.',
+    noIndex: true,
+  });
   const { id } = useParams<{ id: string }>();
   const { orders, user } = useShop();
 

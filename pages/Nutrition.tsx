@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Heart, ShieldCheck, Zap, Award, ShoppingBag, ArrowRight, Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useShop } from '../context/ShopContext';
+import { usePageMeta } from '../utils/seo';
 
 interface NutritionProfile {
   id: string;
@@ -53,6 +54,11 @@ const NUTRITION_PROFILES: NutritionProfile[] = [
 ];
 
 export const Nutrition: React.FC = () => {
+  usePageMeta({
+    title: 'Nutrition & Benefits',
+    description:
+      'Calculate the protein, fibre, vitamin D and iron in your oyster mushroom serving, and explore the bioactive compounds that make mushrooms a superfood.',
+  });
   const { products, addToCart } = useShop();
   const [selectedProfileId, setSelectedProfileId] = useState<string>('fresh');
   const [servings, setServings] = useState<number>(2);

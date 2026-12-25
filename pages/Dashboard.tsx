@@ -16,6 +16,7 @@ import {
 import { Order, Product } from '../types';
 import { OrderStatusStepper } from '../components/OrderStatusStepper';
 import { SmartImage } from '../components/SmartImage';
+import { usePageMeta } from '../utils/seo';
 
 interface ReviewModalProps {
   isOpen: boolean;
@@ -127,6 +128,11 @@ const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, productName,
 };
 
 export const Dashboard: React.FC = () => {
+  usePageMeta({
+    title: 'Your Dashboard',
+    description: 'Track orders, manage subscriptions and revisit your saved wishlist.',
+    noIndex: true,
+  });
   const {
     user,
     orders,

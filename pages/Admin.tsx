@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import { useShop } from '../context/ShopContext';
 import { Product, BlogPost, Order } from '../types';
+import { usePageMeta } from '../utils/seo';
 import {
   Package,
   ShoppingBag,
@@ -50,6 +51,11 @@ const EMPTY_BLOG: Partial<BlogPost> = {
 };
 
 export const Admin: React.FC = () => {
+  usePageMeta({
+    title: 'Farm Admin Panel',
+    description: 'Shroomify internal operations console.',
+    noIndex: true,
+  });
   const {
     user,
     orders,

@@ -4,8 +4,14 @@ import { ArrowRight, Compass, Home, ShoppingBag, Heart, ChefHat } from 'lucide-r
 import { motion } from 'motion/react';
 import { useShop } from '../context/ShopContext';
 import { ProductCard } from '../components/ProductCard';
+import { usePageMeta } from '../utils/seo';
 
 export const NotFound: React.FC = () => {
+  usePageMeta({
+    title: 'Page Not Found',
+    description: 'This page could not be found. Explore fresh harvests and popular picks instead.',
+    noIndex: true,
+  });
   const { products } = useShop();
 
   const popular = useMemo(

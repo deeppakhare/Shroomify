@@ -5,8 +5,14 @@ import { motion } from 'motion/react';
 import { INITIAL_RECIPES } from '../constants';
 import { Recipe } from '../types';
 import { useShop } from '../context/ShopContext';
+import { usePageMeta } from '../utils/seo';
 
 export const Recipes: React.FC = () => {
+  usePageMeta({
+    title: 'Chef Recipes',
+    description:
+      'Searchable oyster mushroom recipes — quick stir-fries, Indian curries, comfort pasta, broths and snacks with one-click ingredient add to cart.',
+  });
   const { products, addToCart } = useShop();
   const [selectedCategory, setSelectedCategory] = useState<'All' | Recipe['category']>('All');
   const [searchQuery, setSearchQuery] = useState('');

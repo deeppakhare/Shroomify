@@ -14,6 +14,7 @@ import { useShop } from '../context/ShopContext';
 import { ProductCard } from '../components/ProductCard';
 import { SearchBox } from '../components/SearchBox';
 import { getPricing } from '../utils/pricing';
+import { usePageMeta } from '../utils/seo';
 import { motion, AnimatePresence } from 'motion/react';
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'rating';
@@ -38,6 +39,11 @@ const priceLabel = (key: PriceFilter) =>
 
 export const Shop: React.FC = () => {
   const { products, wishlist } = useShop();
+  usePageMeta({
+    title: 'Shop Mushrooms, Grow Kits & Pantry Staples',
+    description:
+      'Browse fresh oyster mushrooms, sun-dried mushrooms, DIY grow kits, pickles, protein powder and mushroom snacks. Filter by category, price, ratings and current offers with free Pune delivery.',
+  });
   const [searchParams, setSearchParams] = useSearchParams();
 
   /* ---------- URL-backed filter state ---------- */

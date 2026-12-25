@@ -19,6 +19,7 @@ import { useShop } from '../context/ShopContext';
 import { PlaceOrderDetails } from '../types';
 import { checkPincode, DELIVERY_SLOTS } from '../utils/delivery';
 import { SmartImage } from '../components/SmartImage';
+import { usePageMeta } from '../utils/seo';
 
 const CHECKOUT_INFO_KEY = 'shroomify_v1_checkout_info';
 
@@ -212,6 +213,11 @@ const FieldError: React.FC<{ id: string; message?: string }> = ({ id, message })
   ) : null;
 
 export const Checkout: React.FC = () => {
+  usePageMeta({
+    title: 'Secure Checkout',
+    description: 'Enter your delivery details and confirm your Shroomify harvest.',
+    noIndex: true,
+  });
   const {
     user,
     cart,

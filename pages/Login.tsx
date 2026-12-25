@@ -14,8 +14,14 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useShop } from '../context/ShopContext';
+import { usePageMeta } from '../utils/seo';
 
 export const Login: React.FC = () => {
+  usePageMeta({
+    title: 'Sign In',
+    description: 'Sign in to track your Shroomify orders, reviews and subscriptions.',
+    noIndex: true,
+  });
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<'customer' | 'admin'>('customer');
   const { user, login, logout } = useShop();

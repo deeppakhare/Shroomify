@@ -5,9 +5,15 @@ import { useShop } from '../context/ShopContext';
 import { SmartImage } from '../components/SmartImage';
 import { ProductRecommendations } from '../components/ProductRecommendations';
 import { PROMO_CODES } from '../constants';
+import { usePageMeta } from '../utils/seo';
 import { motion } from 'motion/react';
 
 export const Cart: React.FC = () => {
+  usePageMeta({
+    title: 'Your Cart',
+    description: 'Review your Shroomify harvest before checkout.',
+    noIndex: true,
+  });
   const {
     cart,
     products,

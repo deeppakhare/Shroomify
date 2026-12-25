@@ -5,8 +5,14 @@ import { motion } from 'motion/react';
 import { useShop } from '../context/ShopContext';
 import { ProductCard } from '../components/ProductCard';
 import { formatINR, getPricing } from '../utils/pricing';
+import { usePageMeta } from '../utils/seo';
 
 export const Wishlist: React.FC = () => {
+  usePageMeta({
+    title: 'Your Wishlist',
+    description: 'Your saved Shroomify mushrooms, grow kits and pantry favourites.',
+    noIndex: true,
+  });
   const { products, wishlist, cart, addToCart, clearWishlist, openCart, showToast } = useShop();
 
   const savedProducts = useMemo(() => {

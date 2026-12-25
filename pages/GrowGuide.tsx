@@ -16,6 +16,7 @@ import { motion } from 'motion/react';
 import ReactMarkdown from 'react-markdown';
 import { useShop } from '../context/ShopContext';
 import { askGrowCoach } from '../services/geminiService';
+import { usePageMeta } from '../utils/seo';
 
 interface GrowPhase {
   id: string;
@@ -95,6 +96,11 @@ const READINESS_CHECKS = [
 ];
 
 export const GrowGuide: React.FC = () => {
+  usePageMeta({
+    title: 'DIY Grow Kit Guide',
+    description:
+      'Follow the 14-day DIY mushroom grow kit timeline, home-spot readiness checklist, troubleshooting FAQs and AI grow coach.',
+  });
   const { products, addToCart } = useShop();
   const [activePhaseId, setActivePhaseId] = useState<string>(GROW_PHASES[0].id);
   const [checkedIds, setCheckedIds] = useState<string[]>(['light', 'spray']);

@@ -26,6 +26,7 @@ import { ProductReviews } from '../components/ProductReviews';
 import { RecentlyViewed } from '../components/RecentlyViewed';
 import { StarRating } from '../components/StarRating';
 import { formatINR, getPricing } from '../utils/pricing';
+import { usePageMeta } from '../utils/seo';
 import { generateMushroomRecipe } from '../services/geminiService';
 import ReactMarkdown from 'react-markdown';
 import { motion } from 'motion/react';
@@ -67,6 +68,53 @@ export const ProductDetails: React.FC = () => {
   }, [id]);
 
   const product = products.find((p) => p.id === id);
+
+  usePageMeta(
+    product
+      ? {
+          title: `${product.name} — ${product.category}`,
+          description: `${product.description} Buy ${product.name} online at ${formatINR(
+            product.price
+          )} with free same-day delivery across Pune.`,
+          image: product.image,
+          type: 'product',
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'Product',
+            name: product.name,
+            description: product.description,
+            image: [product.image],
+            sku: product.id,
+            category: product.category,
+            brand: { '@type': 'Brand', name: 'Shroomify India' },
+            offers: {
+              '@type': 'Offer',
+              url: `https://shroomify-rho.vercel.app/#/product/${product.id}`,
+              priceCurrency: 'INR',
+              price: product.price,
+              availability:
+                product.stock > 0
+                  ? 'https://schema.org/InStock'
+                  : 'https://schema.org/OutOfStock',
+            },
+            ...(product.reviews > 0
+              ? {
+                  aggregateRating: {
+                    '@type': 'AggregateRating',
+                    ratingValue: product.rating,
+                    reviewCount: product.reviews,
+                  },
+                }
+              : {}),
+          },
+        }
+      : {
+          title: 'Product Not Found',
+          description:
+            'The product you are looking for is no longer available in the Shroomify catalog.',
+          noIndex: true,
+        }
+  );
 
   // Remember this product for the "Recently Viewed" rail on Home & PDP.
   useEffect(() => {
