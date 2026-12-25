@@ -2,36 +2,45 @@
 
 ## Live Link :- https://shroomify-rho.vercel.app/
 
-A farm-to-table **Oyster Mushroom e-commerce web application** built with React, TypeScript, Vite, and Tailwind CSS. Designed around an urban vertical farm in Hinjewadi, Pune, the application provides a full storefront experience—from browsing fresh harvests and DIY grow kits to checkout, order tracking, Markdown blogging, and an admin management panel.
+A farm-to-table **Oyster Mushroom e-commerce storefront** built with React 19, TypeScript, Vite, and Tailwind CSS v4. Designed around an urban vertical farm in Hinjewadi, Pune, the application covers discovery, checkout, order tracking, reviews, subscriptions, content, and an admin console — all persisted client-side in `localStorage`.
 
 ---
 
 ## Key Features
 
 ### Storefront & Shopping Experience
-- **Landing Page (`/`)**: Hero banner, trust certifications bar (FSSAI Certified, 100% Organic, Chemical Free, Hydroponic), farm-to-table benefits, and featured products with low-stock indicators.
-- **Filterable Shop (`/products`)**: Filter products by category (`Fresh`, `Dried`, `Kits`, `Pantry`, `Health`) and stock availability (`In Stock Only`), with animated grid transitions and quick add-to-cart actions.
-- **Product Details (`/product/:id`)**: Tabbed product view covering **Description & Nutrition**, **Specifications** (harvest schedule, shelf life, storage instructions), and **Customer Reviews**, alongside an AI Recipe inspiration section.
-- **Cart & Checkout (`/cart`, `/checkout`)**: Order summary with item removal, delivery address entry (Pune), delivery time-slot selection, and payment options (`UPI`, `Credit / Debit Card`, `Cash on Delivery`). Placing an order automatically deducts product stock.
+- **Landing Page (`/`)**: Hero banner, trust certifications, farm-to-table benefits, featured products, category & sale quick links, and a **Recently Viewed** rail that appears once a shopper has browsing history.
+- **Shop (`/products`)**: URL-synced discovery — search (`q`), category, price bucket, sort, grid/list view, in-stock, on-sale and saved-wishlist toggles all live in query params so filtered views are shareable and survive refresh/back navigation. Includes active filter chips, counts, and a responsive search box with instant filtering and debounced URL writes.
+- **Search Autocomplete**: Keyboard-accessible combobox in the header search with product thumbnails, top-rated "Popular right now" suggestions when empty, and Arrow/Enter/Escape support.
+- **Product Cards & Quick View**: Shared `ProductCard` (grid + list variants) with fractional star ratings, MRP strike-through, discount %, low-stock and out-of-stock states, wishlist heart, and live quantity stepper. The quick view modal supports keyboard dismissal, stock-capped quantities, and add-to-cart.
+- **Product Details (`/product/:id`)**: Tabbed Description, Specifications and **Reviews**; MRP/savings/discount pricing; share & wishlist actions; AI Chef recipe inspiration with curated offline fallbacks; complementary recommendations; recently viewed rail; sticky mobile buy bar.
+- **Richer Reviews**: Rating summary with interactive star-distribution histogram, star filter, "with photos" filter, sort (recent/highest/lowest/most helpful), verified-purchase badges, reviewer initials and dates, helpful votes persisted locally, and a validated review form (min length, 1 MB image limit, interactive star picker, preview).
+- **Tasteful Recommendations**: Category-complement scoring feeds a shared `ProductRecommendations` rail using live catalog data on product pages and in the cart.
+- **Wishlist (`/wishlist`)**: Dedicated saved-items page with total savings callout, add-all-in-stock-to-cart, clear wishlist, and navbar heart links with live counts (desktop, mobile bar, mobile menu, bottom tab bar).
+- **Cart & Checkout (`/cart`, `/checkout`)**: Cart page with notices for reconciled items (price/stock changes), promo codes (`FRESH10`, `GROW15`, `SHROOM50`), cross-sell recommendations, saved checkout details, pincode serviceability checks, delivery slots, demo payment options (`UPI`, `Card`, `COD`), and stock re-validation before placing an order.
+- **Order Confirmation (`/order/:id`)**: Printable receipt, 5-stage harvest tracking stepper, delivery details, payment summary, and guest sign-in prompt.
 
 ### Customer & Admin Portals
-- **Demo Authentication (`/login`)**: Email-based demo login with an optional **Admin Mode** toggle for testing role-based routes.
-- **Customer Dashboard (`/dashboard`)**: View order history with a 5-stage fulfillment stepper (`Received` → `Harvested` → `Packed` → `Shipped` → `Delivered`), one-click **Reorder**, and a **Rate & Review** modal supporting star ratings and optional image uploads.
-- **Farm Admin Panel (`/admin`)**: Role-gated operations console with KPI cards and 4 tabs:
-  - **Overview & Analytics**: Category stock health bars, order fulfillment pipeline counts, and a 1-click restock queue for low-stock SKUs.
-  - **Inventory**: Search/filter products, add or edit SKUs with live preview, adjust stock (`±10`), and delete products with inline confirmation.
-  - **Orders**: Filter by status or search ID/address, update fulfillment stages, or advance orders with 1-click stage buttons.
-  - **Blog & Content**: Publish Markdown posts with a live preview toggle and manage/delete published articles.
+- **Demo Authentication (`/login`)**: Email-based demo login with optional **Admin Mode** toggle.
+- **Customer Dashboard (`/dashboard`)**: Order history with fulfillment stepper, one-click **Reorder**, review modal with photo upload, saved wishlist tab, and subscription controls (pause/resume, skip delivery, cancel).
+- **Farm Admin Panel (`/admin`)**: Role-gated console with KPI overview, category stock health, inventory CRUD with live preview and stock adjustments, order search/status management, and Markdown blog publishing with live preview.
 
 ### Content, Learning, Subscriptions & B2B
-- **Chef Recipes Hub (`/recipes`)**: Searchable and filterable oyster mushroom recipes with step-by-step methods and one-click **Add Ingredient** to cart.
-- **DIY Grow Kit Guide (`/grow-guide`)**: Interactive 14-day cultivation timeline, home-spot readiness checklist, and troubleshooting FAQs.
-- **Virtual Farm Tour (`/farm-tour`)**: Interactive 4-stage Pune vertical farming pipeline, sustainability impact metrics, and a weekend farm visit booking form.
-- **Nutrition & Benefits (`/nutrition`)**: Interactive serving nutrition calculator, bioactive compound breakdown, and nutrition-focused product picks.
-- **Mushroom Life Blog (`/blog`)**: Category-filterable articles rendered with `react-markdown` in a reader modal across `Health`, `Recipes`, and `Farming`.
-- **Subscriptions (`/subscription`)**: Weekly (*The Weekend Chef*) and Monthly (*Monthly Health Pack*) recurring mushroom plans.
-- **B2B / Bulk Inquiry (`/bulk`)**: Wholesale inquiry form for restaurants, hotels, and retailers (with optional GSTIN).
-- **Information & Legal (`/about`, `/contact`, `/legal`)**: Farm story and certifications, Pune farm location map and FAQ accordion, plus Privacy, Terms, and Refund policies.
+- **Chef Recipes Hub (`/recipes`)**: Searchable, category-filterable recipes with one-click ingredient add-to-cart.
+- **DIY Grow Kit Guide (`/grow-guide`)**: Interactive 14-day timeline, home-spot readiness checklist, troubleshooting FAQs, and AI grow coach.
+- **Virtual Farm Tour (`/farm-tour`)**: 4-stage vertical farm walkthrough, sustainability metrics, and weekend visit booking.
+- **Nutrition & Benefits (`/nutrition`)**: Serving calculator and bioactive compound breakdown.
+- **Mushroom Life Blog (`/blog`)**: Category-filterable Markdown articles with reader modal and saved posts.
+- **Subscriptions (`/subscription`)**: Weekly and monthly mushroom plans.
+- **B2B / Bulk Inquiry (`/bulk`)**: Wholesale inquiry form with optional GSTIN.
+- **Information & Legal (`/about`, `/contact`, `/legal`)**: Farm story, contact/FAQ accordion, and policies.
+
+### Platform & Experience Polish
+- **Resilience**: Route-level code splitting (Home eager, all other pages lazy with skeleton fallback), an `ErrorBoundary` around routed content that resets on navigation, and a dedicated 404 page with helpful links and popular picks.
+- **SEO & Sharing**: `usePageMeta` keeps titles, descriptions, robots, Open Graph and Twitter cards in sync per page; product pages inject JSON-LD `Product` structured data with offers and aggregate ratings. Transactional/account pages are marked `noindex`.
+- **Mobile Navigation**: Fixed five-tab bottom bar (Home, Shop, Recipes, Wishlist, Cart) with live badges, scroll-triggered Back-to-Top button, and layout offsets so sticky buy bars sit above the tabs.
+- **Accessibility**: Skip-to-content link, focus moved to the main landmark on route change, visible focus rings, ARIA labels/roles on comboboxes, modals and toggles, and `prefers-reduced-motion` support via CSS and Motion's `MotionConfig`.
+- **Installability**: Web app manifest, theme color, Apple web-app metadata and SVG favicon.
 
 ---
 
@@ -45,7 +54,7 @@ A farm-to-table **Oyster Mushroom e-commerce web application** built with React,
 | **Routing** | React Router v7 (`HashRouter`) |
 | **Animations** | Motion (`motion/react`) |
 | **Icons & Content** | `lucide-react`, `react-markdown` |
-| **AI SDK** | `@google/genai` (configured for Gemini API) |
+| **AI SDK** | `@google/genai` (configured for Gemini API, with curated offline fallbacks) |
 
 ---
 
@@ -54,37 +63,58 @@ A farm-to-table **Oyster Mushroom e-commerce web application** built with React,
 ```text
 Shroomify.com/
 ├── components/
-│   ├── Navbar.tsx          # Sticky navigation bar, Explore dropdown, cart badge & mobile drawer
-│   └── Toast.tsx           # Animated toast notifications
+│   ├── BackToTop.tsx          # Scroll-triggered back-to-top button
+│   ├── CartDrawer.tsx         # Slide-over mini cart with focus trap + scroll lock
+│   ├── ErrorBoundary.tsx      # Route error recovery screen
+│   ├── MobileNav.tsx          # Fixed mobile bottom tab bar
+│   ├── Navbar.tsx             # Sticky header, Explore dropdown, search, wishlist & cart
+│   ├── OrderStatusStepper.tsx # 5-stage harvest fulfillment stepper
+│   ├── ProductCard.tsx        # Shared grid/list product card with cart stepper
+│   ├── ProductRecommendations.tsx # Cross-sell rail using recommendation scoring
+│   ├── ProductReviews.tsx     # Histogram, filters, verified badges, helpful votes, form
+│   ├── QuickViewModal.tsx     # Accessible quick-view dialog
+│   ├── RecentlyViewed.tsx     # Browsing-history product rail
+│   ├── SearchBox.tsx          # Accessible autocomplete search combobox
+│   ├── SmartImage.tsx         # Responsive Unsplash image helper
+│   ├── StarRating.tsx         # Fractional star display
+│   ├── Toast.tsx              # Animated toast notifications
+│   └── PageLoader.tsx         # Suspense skeleton fallback
 ├── context/
-│   └── ShopContext.tsx     # localStorage-persisted state for products, cart, promos, wishlist, subscriptions, orders & blogs
-├── services/
-│   └── geminiService.ts    # Gemini AI recipe & grow-coach helpers with curated offline fallbacks
+│   └── ShopContext.tsx        # localStorage state: products, cart, wishlist, recently viewed, orders, reviews, subscriptions, blogs, promos, toasts
 ├── pages/
-│   ├── Admin.tsx           # Admin analytics, inventory CRUD, order fulfillment & blog management console
-│   ├── Blog.tsx            # Markdown-powered blog listing with category filters & reader modal
-│   ├── Cart.tsx            # Shopping cart with quantity controls & order summary
-│   ├── Checkout.tsx        # Address, delivery slot & payment checkout flow
-│   ├── Dashboard.tsx       # Customer order tracking, reorder & review modal
-│   ├── FarmTour.tsx        # Interactive 4-stage vertical farm pipeline & visit booking
-│   ├── GrowGuide.tsx       # 14-day DIY grow kit cultivation timeline & readiness check
-│   ├── Home.tsx            # Landing page with hero, certifications & featured items
-│   ├── Login.tsx           # Demo customer/admin sign-in page
-│   ├── Nutrition.tsx       # Interactive serving nutrition calculator & bioactive benefits
-│   ├── ProductDetails.tsx  # Product specs, reviews & recipe inspiration card
-│   ├── Recipes.tsx         # Searchable oyster mushroom recipes with 1-click ingredient add
-│   ├── Shop.tsx            # Catalog with search, sorting, category & stock filters
-│   └── StaticPages.tsx     # About, Contact/FAQ, Subscription, Bulk/B2B & Legal pages
-├── App.tsx                 # HashRouter routes, animated transitions & Footer
-├── constants.ts            # Initial seed data for products, subscription plans & blog posts
-├── index.css               # Tailwind CSS v4 entry & theme font tokens
-├── index.html              # HTML shell & Google Fonts (Inter)
-├── index.tsx               # React root mount
-├── metadata.json           # App metadata
-├── package.json            # Dependencies & npm scripts
-├── tsconfig.json           # TypeScript configuration
-├── types.ts                # Shared TypeScript interfaces
-└── vite.config.ts          # Vite configuration (port 3000, @/ alias, GEMINI_API_KEY env mapping)
+│   ├── Admin.tsx              # Admin analytics, inventory, orders & blog console
+│   ├── Blog.tsx               # Markdown blog listing + reader modal
+│   ├── Cart.tsx               # Cart with promo codes, notices & recommendations
+│   ├── Checkout.tsx           # Address, slot, pincode check & demo payment
+│   ├── Dashboard.tsx          # Orders, reorder, review modal, wishlist, subscriptions
+│   ├── FarmTour.tsx           # Farm pipeline & visit booking
+│   ├── GrowGuide.tsx          # 14-day grow timeline & AI coach
+│   ├── Home.tsx               # Hero, benefits, featured & recently viewed
+│   ├── Login.tsx              # Demo customer/admin sign-in
+│   ├── NotFound.tsx           # 404 page with popular picks
+│   ├── Nutrition.tsx          # Nutrition calculator & benefits
+│   ├── OrderConfirmation.tsx  # Receipt, tracking & delivery summary
+│   ├── ProductDetails.tsx     # PDP with pricing, tabs, recommendations & sticky CTA
+│   ├── Recipes.tsx            # Recipe hub with ingredient add-to-cart
+│   ├── Shop.tsx               # URL-synced catalog filters, sort & search
+│   ├── StaticPages.tsx        # About, Contact/FAQ, Subscription, Bulk & Legal
+│   └── Wishlist.tsx           # Saved items, savings & add-all-to-cart
+├── utils/
+│   ├── delivery.ts            # Pincode serviceability & delivery slots
+│   ├── pricing.ts             # MRP/discount pricing and INR formatting
+│   ├── recommendations.ts     # Lightweight recommendation scoring
+│   └── seo.ts                 # usePageMeta hook (title, OG, JSON-LD)
+├── services/
+│   └── geminiService.ts       # Gemini AI recipe & grow-coach helpers with fallbacks
+├── public/
+│   ├── favicon.svg
+│   └── manifest.webmanifest
+├── App.tsx                    # Routes, animated transitions, layout shell, skip link
+├── constants.ts               # Seed catalog (with MRPs + reviews), blogs, recipes, promos
+├── index.css                  # Tailwind v4 entry, theme tokens, focus & reduced-motion rules
+├── index.html                 # HTML shell, fonts, hero preload, default social meta
+├── index.tsx                  # React root mount
+└── vite.config.ts             # Vite config (port 3000, @/ alias, GEMINI_API_KEY mapping)
 ```
 
 ---
@@ -120,12 +150,13 @@ Shroomify.com/
 | :--- | :--- |
 | `npm run dev` | Starts the Vite development server on port `3000`. |
 | `npm run build` | Bundles the application for production into `dist/`. |
+| `npm run typecheck` | Runs `tsc --noEmit` without emitting files. |
 | `npm run preview` | Serves the production build locally for preview. |
 
 ---
 
 ## Demo Walkthrough & Notes
 
-- **Customer Flow**: Visit `/login` and enter any email address to sign in as a customer. Browse `/products`, add items to the cart, complete `/checkout`, and track or review your orders on `/dashboard`.
-- **Admin Flow**: On `/login`, check **Log in as Admin (Demo Mode)** before signing in to access `/admin` from the user menu.
-- **Prototype Scope**: Catalog changes, cart, promo codes, wishlist, orders, subscriptions, reviews, and blog posts are persisted locally in `localStorage` via `ShopContext` (with a one-click **Reset Demo Data** action on the Dashboard and Admin Panel). Payment processing and delivery slot booking are simulated on the client, and the recipe inspiration card in `pages/ProductDetails.tsx` serves curated recipes offline.
+- **Customer Flow**: Sign in at `/login` with any email (or check out as a guest), browse `/products`, try search autocomplete and filters, save items to your wishlist, add to cart, and complete `/checkout`. Track, reorder, review and manage subscriptions from `/dashboard`.
+- **Admin Flow**: On `/login`, check **Log in as Admin (Demo Mode)** to open `/admin` from the user menu.
+- **Prototype Scope**: Catalog changes, cart, promo codes, wishlist, browsing history, helpful review votes, orders, reviews, subscriptions, and blog posts are persisted locally in `localStorage` via `ShopContext`. **Reset Demo Data** on the Dashboard and Admin Panel restores the seed catalog and clears session state. Payment processing, delivery booking and order emails are simulated on the client.

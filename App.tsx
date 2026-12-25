@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect } from 'react';
 import { HashRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
-import { AnimatePresence } from 'motion/react';
+import { AnimatePresence, MotionConfig } from 'motion/react';
 import { Leaf, MapPin, Mail, Phone, ShieldCheck } from 'lucide-react';
 import { ShopProvider } from './context/ShopContext';
 import { Navbar } from './components/Navbar';
@@ -52,9 +52,33 @@ const ScrollToTop = () => {
   useEffect(() => {
     // Instant jump on navigation (smooth-scroll on route change feels laggy).
     window.scrollTo(0, 0);
+    // Move keyboard / screen-reader focus to the new page's main landmark.
+    const frame = window.requestAnimationFrame(() => {
+      const main = document.getElementById('main-content');
+      if (main) main.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [pathname]);
   return null;
 };
+
+const SkipLink = () => (
+  <a
+    href="#main-content"
+    onClick={(event) => {
+      // HashRouter owns the URL hash, so focus the landmark without changing it.
+      event.preventDefault();
+      const main = document.getElementById('main-content');
+      if (main) {
+        main.focus({ preventScroll: true });
+        main.scrollIntoView({ block: 'start' });
+      }
+    }}
+    className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[80] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-emerald-700 focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-emerald-300"
+  >
+    Skip to main content
+  </a>
+);
 
 const Footer = () => (
   <footer className="bg-stone-950 text-stone-300 border-t border-stone-800 mt-auto pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
@@ -162,19 +186,22 @@ const AppShell = () => {
   const location = useLocation();
 
   return (
-    <div className="flex flex-col min-h-screen bg-stone-50">
-      <Navbar />
-      <main className="flex-grow">
-        <ErrorBoundary resetKey={location.pathname}>
-          <AnimatedRoutes />
-        </ErrorBoundary>
-      </main>
-      <Footer />
-      <CartDrawer />
-      <MobileNav />
-      <BackToTop />
-      <ToastContainer />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="flex flex-col min-h-screen bg-stone-50">
+        <SkipLink />
+        <Navbar />
+        <main id="main-content" tabIndex={-1} className="flex-grow outline-none">
+          <ErrorBoundary resetKey={location.pathname}>
+            <AnimatedRoutes />
+          </ErrorBoundary>
+        </main>
+        <Footer />
+        <CartDrawer />
+        <MobileNav />
+        <BackToTop />
+        <ToastContainer />
+      </div>
+    </MotionConfig>
   );
 };
 

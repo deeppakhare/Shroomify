@@ -1,0 +1,20 @@
+{
+  "name": "Shroomify India — Farm-Fresh Oyster Mushrooms",
+  "short_name": "Shroomify",
+  "description": "Farm-fresh, pesticide-free oyster mushrooms, DIY grow kits and pantry staples delivered across Pune. Harvested daily at 5 AM.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fafaf9",
+  "theme_color": "#064e3b",
+  "categories": ["shopping", "food", "lifestyle"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
