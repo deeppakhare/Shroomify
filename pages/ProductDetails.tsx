@@ -15,7 +15,6 @@ import {
   Heart,
   Share2,
   ShieldCheck,
-  Star,
   ArrowRight,
   CheckCircle,
   Tag,
@@ -23,6 +22,7 @@ import {
 import { useShop } from '../context/ShopContext';
 import { SmartImage } from '../components/SmartImage';
 import { ProductRecommendations } from '../components/ProductRecommendations';
+import { ProductReviews } from '../components/ProductReviews';
 import { StarRating } from '../components/StarRating';
 import { formatINR, getPricing } from '../utils/pricing';
 import { generateMushroomRecipe } from '../services/geminiService';
@@ -42,9 +42,7 @@ export const ProductDetails: React.FC = () => {
   const {
     products,
     cart,
-    user,
     addToCart,
-    addReview,
     toggleWishlist,
     isWishlisted,
     showToast,
@@ -58,18 +56,12 @@ export const ProductDetails: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'desc' | 'specs' | 'reviews'>('desc');
   const [quantity, setQuantity] = useState(1);
 
-  // Inline review form state
-  const [reviewRating, setReviewRating] = useState(5);
-  const [reviewComment, setReviewComment] = useState('');
-
   useEffect(() => {
     setQuantity(1);
     setRecipe(null);
     setRecipeSource(null);
     setPantryInput('');
     setActiveTab('desc');
-    setReviewRating(5);
-    setReviewComment('');
   }, [id]);
 
   const product = products.find((p) => p.id === id);
@@ -125,21 +117,6 @@ export const ProductDetails: React.FC = () => {
     if (product.stock === 0) return;
     addToCart(product, quantity, { openDrawer: false });
     navigate('/cart');
-  };
-
-  const handleReviewSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user || !reviewComment.trim()) return;
-    addReview(product.id, {
-      id: 'r' + Date.now(),
-      userId: user.id,
-      userName: user.name,
-      rating: reviewRating,
-      comment: reviewComment.trim(),
-      date: new Date().toISOString().split('T')[0],
-    });
-    setReviewComment('');
-    setReviewRating(5);
   };
 
   return (
@@ -505,100 +482,7 @@ export const ProductDetails: React.FC = () => {
                 </dl>
               )}
 
-              {activeTab === 'reviews' && (
-                <div className="space-y-5">
-                  {/* Write Review Box */}
-                  <div className="bg-white border border-stone-200 rounded-2xl p-4 sm:p-5">
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <h4 className="text-sm font-bold text-stone-900">Share Your Review</h4>
-                      <span className="text-xs text-stone-500">
-                        Average: <strong className="text-stone-800">{product.rating} ★</strong>
-                      </span>
-                    </div>
-                    {user ? (
-                      <form onSubmit={handleReviewSubmit} className="space-y-3">
-                        <div className="flex items-center gap-1">
-                          {[1, 2, 3, 4, 5].map((star) => (
-                            <button
-                              key={star}
-                              type="button"
-                              onClick={() => setReviewRating(star)}
-                              aria-label={`Rate ${star} stars`}
-                              className="p-0.5"
-                            >
-                              <Star
-                                size={20}
-                                className={
-                                  star <= reviewRating
-                                    ? 'text-amber-400 fill-current'
-                                    : 'text-stone-300'
-                                }
-                              />
-                            </button>
-                          ))}
-                        </div>
-                        <div className="flex flex-col sm:flex-row gap-2">
-                          <input
-                            type="text"
-                            required
-                            value={reviewComment}
-                            onChange={(e) => setReviewComment(e.target.value)}
-                            placeholder="How was the freshness, flavor, or harvest?"
-                            className="flex-1 px-3.5 py-2 text-sm border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
-                          />
-                          <button
-                            type="submit"
-                            className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold flex-shrink-0"
-                          >
-                            Post Review
-                          </button>
-                        </div>
-                      </form>
-                    ) : (
-                      <p className="text-xs text-stone-600">
-                        <Link to="/login" className="font-semibold text-emerald-700 underline">
-                          Sign in
-                        </Link>{' '}
-                        to post a review on this product.
-                      </p>
-                    )}
-                  </div>
-
-                  {product.reviewsList && product.reviewsList.length > 0 ? (
-                    product.reviewsList.map((review) => (
-                      <div key={review.id} className="bg-white border border-stone-200 p-4 rounded-xl">
-                        <div className="flex justify-between items-start mb-1.5">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold text-stone-900">
-                              {review.userName}
-                            </span>
-                            <span className="text-amber-500 text-xs">
-                              {'★'.repeat(review.rating)}
-                            </span>
-                          </div>
-                          <span className="text-xs text-stone-400">{review.date}</span>
-                        </div>
-                        <p className="text-stone-600 text-sm">{review.comment}</p>
-                        {review.imageUrl && (
-                          <div className="mt-3">
-                            <SmartImage
-                              src={review.imageUrl}
-                              alt="Customer review"
-                              widths={[160, 320]}
-                              sizes="80px"
-                              className="w-20 h-20 object-cover rounded-lg border border-stone-200"
-                            />
-                          </div>
-                        )}
-                      </div>
-                    ))
-                  ) : (
-                    <p className="text-stone-500 text-sm py-2">
-                      No written reviews yet. Be the first to share your experience!
-                    </p>
-                  )}
-                </div>
-              )}
+              {activeTab === 'reviews' && <ProductReviews product={product} />}
             </div>
           </div>
 

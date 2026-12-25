@@ -23,7 +23,9 @@ export const INITIAL_PRODUCTS: Product[] = [
         userName: 'Rohan K.',
         rating: 5,
         comment: 'Best mushrooms I\'ve had in Pune. Very fresh and clean.',
-        date: '2023-10-15'
+        date: '2023-10-15',
+        verified: true,
+        helpfulCount: 14
       },
       {
         id: 'r2',
@@ -31,7 +33,9 @@ export const INITIAL_PRODUCTS: Product[] = [
         userName: 'Priya S.',
         rating: 4,
         comment: 'Delivery was on time. The recipe AI helped me make a great curry!',
-        date: '2023-10-20'
+        date: '2023-10-20',
+        verified: true,
+        helpfulCount: 3
       }
     ]
   },
@@ -49,7 +53,28 @@ export const INITIAL_PRODUCTS: Product[] = [
     storage: 'Airtight container, cool dry place',
     rating: 4.6,
     reviews: 89,
-    reviewsList: []
+    reviewsList: [
+      {
+        id: 'r3',
+        userId: 'u3',
+        userName: 'Meera D.',
+        rating: 5,
+        comment: 'Rehydrated in warm water for 20 minutes and they came back plump and meaty. The umami is unreal in a simple garlic butter sauce.',
+        date: '2026-01-18',
+        verified: true,
+        helpfulCount: 9
+      },
+      {
+        id: 'r4',
+        userId: 'u4',
+        userName: 'Arjun P.',
+        rating: 4,
+        comment: 'Excellent depth of flavour for soups and gravies. Wish the pouch was resealable, but the mushrooms themselves are top notch.',
+        date: '2025-12-22',
+        verified: true,
+        helpfulCount: 4
+      }
+    ]
   },
   {
     id: '3',
@@ -65,7 +90,28 @@ export const INITIAL_PRODUCTS: Product[] = [
     storage: 'Keep away from direct sunlight',
     rating: 4.9,
     reviews: 210,
-    reviewsList: []
+    reviewsList: [
+      {
+        id: 'r5',
+        userId: 'u5',
+        userName: 'Sneha R.',
+        rating: 5,
+        comment: 'First flush gave us more than 300g of grey oysters! The guide made it genuinely foolproof, even on my apartment balcony.',
+        date: '2026-02-02',
+        verified: true,
+        helpfulCount: 18
+      },
+      {
+        id: 'r6',
+        userId: 'u6',
+        userName: 'Kabir N.',
+        rating: 5,
+        comment: 'Bought this as a gift for my parents and now they are growing their own mushrooms every month. The misting bottle is a nice touch.',
+        date: '2026-01-05',
+        verified: true,
+        helpfulCount: 7
+      }
+    ]
   },
   {
     id: '4',
@@ -81,7 +127,28 @@ export const INITIAL_PRODUCTS: Product[] = [
     storage: 'Refrigerate after opening',
     rating: 4.5,
     reviews: 56,
-    reviewsList: []
+    reviewsList: [
+      {
+        id: 'r7',
+        userId: 'u7',
+        userName: 'Ananya M.',
+        rating: 5,
+        comment: "Spicy, tangy and packed with whole mustard seeds. Tastes just like my grandmother's homemade achaar paired with dal-chawal.",
+        date: '2026-01-25',
+        verified: true,
+        helpfulCount: 11
+      },
+      {
+        id: 'r8',
+        userId: 'u8',
+        userName: 'Rohan D.',
+        rating: 4,
+        comment: 'Really flavourful and not overly oily. A spoonful alongside parathas is perfect; wish it came in a bigger jar.',
+        date: '2025-11-30',
+        verified: true,
+        helpfulCount: 3
+      }
+    ]
   },
   {
     id: '5',
@@ -97,7 +164,28 @@ export const INITIAL_PRODUCTS: Product[] = [
     storage: 'Cool dry place',
     rating: 4.7,
     reviews: 42,
-    reviewsList: []
+    reviewsList: [
+      {
+        id: 'r9',
+        userId: 'u9',
+        userName: 'Nikhil B.',
+        rating: 5,
+        comment: 'Mixes smoothly into banana smoothies with no earthy aftertaste. Easy 20g of plant protein after gym.',
+        date: '2026-02-10',
+        verified: true,
+        helpfulCount: 6
+      },
+      {
+        id: 'r10',
+        userId: 'u10',
+        userName: 'Ishita V.',
+        rating: 4,
+        comment: 'Good clean ingredient list and gentle on the stomach. The scoop is a little small, so measure carefully.',
+        date: '2026-01-09',
+        verified: true,
+        helpfulCount: 2
+      }
+    ]
   },
   {
     id: '6',
@@ -113,7 +201,28 @@ export const INITIAL_PRODUCTS: Product[] = [
     storage: 'Refrigerate in breathable paper bag',
     rating: 4.9,
     reviews: 67,
-    reviewsList: []
+    reviewsList: [
+      {
+        id: 'r11',
+        userId: 'u11',
+        userName: 'Kavya T.',
+        rating: 5,
+        comment: 'Stunning coral colour and a meaty bite after a quick sear in butter. My dinner guests thought it was a restaurant dish!',
+        date: '2026-02-14',
+        verified: true,
+        helpfulCount: 12
+      },
+      {
+        id: 'r12',
+        userId: 'u12',
+        userName: 'Devansh S.',
+        rating: 5,
+        comment: 'Arrived cool and crisp in the paper bag. Pan-seared with garlic and chilli — the texture is incredible.',
+        date: '2026-01-29',
+        verified: true,
+        helpfulCount: 5
+      }
+    ]
   },
   {
     id: '7',
@@ -130,7 +239,28 @@ export const INITIAL_PRODUCTS: Product[] = [
     storage: 'Refrigerate in paper bag',
     rating: 4.8,
     reviews: 51,
-    reviewsList: []
+    reviewsList: [
+      {
+        id: 'r13',
+        userId: 'u13',
+        userName: 'Riya K.',
+        rating: 5,
+        comment: 'They stay golden and firm when roasted, and the nutty aroma is lovely. Tossed them into a risotto and it was restaurant quality.',
+        date: '2026-02-07',
+        verified: true,
+        helpfulCount: 9
+      },
+      {
+        id: 'r14',
+        userId: 'u14',
+        userName: 'Manav J.',
+        rating: 5,
+        comment: 'Pretty, fresh and flavourful. Quick sauté with butter and herbs was enough — no seasoning needed.',
+        date: '2026-01-14',
+        verified: true,
+        helpfulCount: 3
+      }
+    ]
   },
   {
     id: '8',
@@ -145,7 +275,28 @@ export const INITIAL_PRODUCTS: Product[] = [
     storage: 'Reseal pouch in cool dry place',
     rating: 4.7,
     reviews: 94,
-    reviewsList: []
+    reviewsList: [
+      {
+        id: 'r15',
+        userId: 'u15',
+        userName: 'Tanvi A.',
+        rating: 5,
+        comment: 'Crunchy, lightly spiced and genuinely tastes like mushrooms rather than oil. My afternoon chai snack now.',
+        date: '2026-01-21',
+        verified: true,
+        helpfulCount: 8
+      },
+      {
+        id: 'r16',
+        userId: 'u16',
+        userName: 'Harsh W.',
+        rating: 4,
+        comment: 'Great snack with roasted cumin flavour. The pack is small but the crunch is worth it.',
+        date: '2025-12-28',
+        verified: true,
+        helpfulCount: 2
+      }
+    ]
   },
   {
     id: '9',
@@ -161,7 +312,28 @@ export const INITIAL_PRODUCTS: Product[] = [
     storage: 'Cool shaded spot away from direct sunlight',
     rating: 4.9,
     reviews: 78,
-    reviewsList: []
+    reviewsList: [
+      {
+        id: 'r17',
+        userId: 'u17',
+        userName: 'Aparna L.',
+        rating: 5,
+        comment: 'Two blocks gave us over a kilo across multiple flushes. Gave one to my sister and kept one — best family activity.',
+        date: '2026-02-03',
+        verified: true,
+        helpfulCount: 13
+      },
+      {
+        id: 'r18',
+        userId: 'u18',
+        userName: 'Yash K.',
+        rating: 5,
+        comment: 'The illustrated guide answered every question. Pink oysters turned out beautifully. Great gifting kit.',
+        date: '2026-01-17',
+        verified: true,
+        helpfulCount: 4
+      }
+    ]
   }
 ];
 

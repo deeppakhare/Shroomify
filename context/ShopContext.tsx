@@ -28,6 +28,7 @@ const STORAGE_KEYS = {
   subscriptions: 'shroomify_v1_subscriptions',
   promo: 'shroomify_v1_promo',
   checkoutInfo: 'shroomify_v1_checkout_info',
+  reviewHelpful: 'shroomify_v1_review_helpful',
 } as const;
 
 interface CartReconciliationResult {
@@ -84,6 +85,42 @@ function reconcileCartWithCatalog(cart: CartItem[], products: Product[]): CartRe
   return { items, notices, changed };
 }
 
+/**
+ * Backfills fields added to seed catalog entries after a shopper's catalog was
+ * first cached in localStorage: sale MRPs and seeded review lists / metadata.
+ */
+function hydrateStoredProducts(stored: Product[]): Product[] {
+  return stored.map((product) => {
+    const seed = INITIAL_PRODUCTS.find((candidate) => candidate.id === product.id);
+    if (!seed) return product;
+
+    let next = product;
+    if (next.mrp === undefined && seed.mrp !== undefined) {
+      next = { ...next, mrp: seed.mrp };
+    }
+
+    const reviewsList = next.reviewsList ?? [];
+    if (reviewsList.length === 0 && seed.reviewsList.length > 0) {
+      next = { ...next, reviewsList: seed.reviewsList };
+    } else if (reviewsList.length > 0 && seed.reviewsList.length > 0) {
+      const seedById = new Map(seed.reviewsList.map((review) => [review.id, review]));
+      let changed = false;
+      const enriched = reviewsList.map((review) => {
+        const seedReview = seedById.get(review.id);
+        if (!seedReview) return review;
+        const verified = review.verified ?? seedReview.verified;
+        const helpfulCount = review.helpfulCount ?? seedReview.helpfulCount;
+        if (verified === review.verified && helpfulCount === review.helpfulCount) return review;
+        changed = true;
+        return { ...review, verified, helpfulCount };
+      });
+      if (changed) next = { ...next, reviewsList: enriched };
+    }
+
+    return next;
+  });
+}
+
 function readStorage<T>(key: string, fallback: T): T {
   try {
     const raw = window.localStorage.getItem(key);
@@ -126,6 +163,8 @@ interface ShopContextType {
   toggleWishlist: (productId: string) => void;
   isWishlisted: (productId: string) => boolean;
   clearWishlist: () => void;
+  helpfulReviewIds: string[];
+  toggleReviewHelpful: (reviewId: string) => void;
   applyPromoCode: (code: string) => { ok: boolean; message: string };
   removePromoCode: () => void;
   getDiscountAmount: () => number;
@@ -156,14 +195,7 @@ const ShopContext = createContext<ShopContextType | undefined>(undefined);
 export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [products, setProducts] = useState<Product[]>(() => {
     const stored = readStorage<Product[]>(STORAGE_KEYS.products, INITIAL_PRODUCTS);
-    if (!Array.isArray(stored)) return INITIAL_PRODUCTS;
-    // Backfill optional merchandising fields (e.g. `mrp`) added to seed products
-    // after a shopper's catalog was first cached in localStorage.
-    return stored.map((product) => {
-      const seed = INITIAL_PRODUCTS.find((candidate) => candidate.id === product.id);
-      if (!seed || product.mrp !== undefined || seed.mrp === undefined) return product;
-      return { ...product, mrp: seed.mrp };
-    });
+    return Array.isArray(stored) ? hydrateStoredProducts(stored) : INITIAL_PRODUCTS;
   });
   const [cart, setCart] = useState<CartItem[]>(() => readStorage(STORAGE_KEYS.cart, []));
   const [user, setUser] = useState<User | null>(() => readStorage(STORAGE_KEYS.user, null));
@@ -172,6 +204,9 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     readStorage(STORAGE_KEYS.blogs, INITIAL_BLOGS)
   );
   const [wishlist, setWishlist] = useState<string[]>(() => readStorage(STORAGE_KEYS.wishlist, []));
+  const [helpfulReviewIds, setHelpfulReviewIds] = useState<string[]>(() =>
+    readStorage(STORAGE_KEYS.reviewHelpful, [])
+  );
   const [subscriptions, setSubscriptions] = useState<ActiveSubscription[]>(() =>
     readStorage(STORAGE_KEYS.subscriptions, [])
   );
@@ -192,10 +227,11 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       window.localStorage.setItem(STORAGE_KEYS.wishlist, JSON.stringify(wishlist));
       window.localStorage.setItem(STORAGE_KEYS.subscriptions, JSON.stringify(subscriptions));
       window.localStorage.setItem(STORAGE_KEYS.promo, JSON.stringify(appliedPromo));
+      window.localStorage.setItem(STORAGE_KEYS.reviewHelpful, JSON.stringify(helpfulReviewIds));
     } catch {
       // Ignore storage quota errors in restricted environments
     }
-  }, [products, cart, user, orders, blogs, wishlist, subscriptions, appliedPromo]);
+  }, [products, cart, user, orders, blogs, wishlist, helpfulReviewIds, subscriptions, appliedPromo]);
 
   // Reconcile the persisted cart against the live catalog (price / stock changes,
   // deleted products). Runs on mount and whenever the catalog changes.
@@ -347,6 +383,12 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (wishlist.length === 0) return;
     setWishlist([]);
     showToast('Wishlist cleared', 'info');
+  };
+
+  const toggleReviewHelpful = (reviewId: string) => {
+    setHelpfulReviewIds((prev) =>
+      prev.includes(reviewId) ? prev.filter((id) => id !== reviewId) : [...prev, reviewId]
+    );
   };
 
   const getCartTotal = () => {
@@ -599,6 +641,7 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setCart([]);
     setOrders([]);
     setWishlist([]);
+    setHelpfulReviewIds([]);
     setSubscriptions([]);
     setAppliedPromo(null);
     setCartNotices([]);
@@ -630,6 +673,8 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         toggleWishlist,
         isWishlisted,
         clearWishlist,
+        helpfulReviewIds,
+        toggleReviewHelpful,
         applyPromoCode,
         removePromoCode,
         getDiscountAmount,

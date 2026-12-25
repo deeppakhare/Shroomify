@@ -6,6 +6,10 @@ export interface Review {
   comment: string;
   date: string;
   imageUrl?: string;
+  /** Whether the reviewer bought this product (verified purchase badge). */
+  verified?: boolean;
+  /** Seeded helpful votes; the shopper's own vote is layered on top. */
+  helpfulCount?: number;
 }
 
 export interface Product {
