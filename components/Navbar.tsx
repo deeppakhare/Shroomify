@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ShoppingCart, User, Menu, X, Leaf, ChevronDown, LogOut, Package, ShieldCheck } from 'lucide-react';
+import { ShoppingCart, User, Menu, X, Leaf, ChevronDown, LogOut, Package, ShieldCheck, Heart } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -22,7 +22,7 @@ const EXPLORE_LINKS = [
 ];
 
 export const Navbar: React.FC = () => {
-  const { cart, user, logout, openCart } = useShop();
+  const { cart, user, logout, openCart, wishlist } = useShop();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isExploreOpen, setIsExploreOpen] = useState(false);
@@ -208,6 +208,21 @@ export const Navbar: React.FC = () => {
                 </Link>
               )}
 
+              <Link
+                to="/wishlist"
+                aria-label={`View wishlist with ${wishlist.length} saved ${
+                  wishlist.length === 1 ? 'item' : 'items'
+                }`}
+                className="relative p-2 rounded-full bg-stone-100 hover:bg-rose-50 text-stone-700 hover:text-rose-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+              >
+                <Heart className="h-5 w-5" />
+                {wishlist.length > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-[11px] font-bold rounded-full h-5 min-w-5 px-1 flex items-center justify-center ring-2 ring-white">
+                    {wishlist.length}
+                  </span>
+                )}
+              </Link>
+
               <button
                 type="button"
                 onClick={openCart}
@@ -234,6 +249,20 @@ export const Navbar: React.FC = () => {
 
             {/* Mobile / Tablet Controls */}
             <div className="flex items-center gap-2 lg:hidden">
+              <Link
+                to="/wishlist"
+                aria-label={`View wishlist with ${wishlist.length} saved ${
+                  wishlist.length === 1 ? 'item' : 'items'
+                }`}
+                className="relative p-2 text-stone-700 hover:text-rose-600 transition-colors"
+              >
+                <Heart className="h-5 w-5" />
+                {wishlist.length > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 bg-rose-500 text-white text-[10px] font-bold rounded-full h-4 min-w-4 px-1 flex items-center justify-center">
+                    {wishlist.length}
+                  </span>
+                )}
+              </Link>
               <button
                 type="button"
                 onClick={() => {
@@ -305,6 +334,24 @@ export const Navbar: React.FC = () => {
                       {link.label}
                     </Link>
                   ))}
+                </div>
+
+                <div className="pt-2 mt-2 border-t border-stone-100">
+                  <Link
+                    to="/wishlist"
+                    className={`flex items-center justify-between px-3 py-2.5 text-sm font-medium rounded-lg ${
+                      location.pathname === '/wishlist'
+                        ? 'bg-rose-50 text-rose-700 font-semibold'
+                        : 'text-stone-700 hover:bg-stone-50'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Heart className="h-4 w-4 text-rose-500" /> Wishlist
+                    </span>
+                    <span className="text-[11px] font-bold bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full">
+                      {wishlist.length}
+                    </span>
+                  </Link>
                 </div>
 
                 <div className="pt-2 mt-2 border-t border-stone-100 space-y-1">

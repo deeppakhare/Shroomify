@@ -15,6 +15,7 @@ const Shop = lazy(() => import('./pages/Shop').then((m) => ({ default: m.Shop })
 const ProductDetails = lazy(() =>
   import('./pages/ProductDetails').then((m) => ({ default: m.ProductDetails }))
 );
+const Wishlist = lazy(() => import('./pages/Wishlist').then((m) => ({ default: m.Wishlist })));
 const Cart = lazy(() => import('./pages/Cart').then((m) => ({ default: m.Cart })));
 const Checkout = lazy(() => import('./pages/Checkout').then((m) => ({ default: m.Checkout })));
 const OrderConfirmation = lazy(() =>
@@ -135,6 +136,7 @@ const AnimatedRoutes = () => {
         <Route path="/farm-tour" element={withSuspense(<FarmTour />)} />
         <Route path="/nutrition" element={withSuspense(<Nutrition />)} />
         <Route path="/cart" element={withSuspense(<Cart />)} />
+        <Route path="/wishlist" element={withSuspense(<Wishlist />)} />
         <Route path="/checkout" element={withSuspense(<Checkout />)} />
         <Route path="/order/:id" element={withSuspense(<OrderConfirmation />)} />
         <Route path="/login" element={withSuspense(<Login />)} />

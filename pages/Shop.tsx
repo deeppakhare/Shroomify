@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
   Filter,
+  Heart,
   LayoutGrid,
   List,
   Sparkles,
@@ -405,6 +406,12 @@ export const Shop: React.FC = () => {
                   {wishlist.length}
                 </span>
               </label>
+              <Link
+                to="/wishlist"
+                className="inline-flex items-center gap-1.5 pt-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800"
+              >
+                <Heart className="h-3.5 w-3.5" /> View full wishlist
+              </Link>
             </div>
           </div>
         </aside>

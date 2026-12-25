@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Trash2, ArrowLeft, Plus, Minus, ShoppingBag, ShieldCheck, ArrowRight, Tag, X, AlertTriangle } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import { SmartImage } from '../components/SmartImage';
+import { ProductRecommendations } from '../components/ProductRecommendations';
 import { PROMO_CODES } from '../constants';
 import { motion } from 'motion/react';
 
@@ -295,6 +296,17 @@ export const Cart: React.FC = () => {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Cross-sell recommendations */}
+      <div className="mt-16 pt-12 border-t border-stone-200">
+        <ProductRecommendations
+          excludeIds={cart.map((item) => item.id)}
+          limit={3}
+          eyebrow="One More Thing"
+          title="Popular Add-ons for Your Harvest"
+          description="Frequently picked with orders like yours — add a grow kit, pickle, or protein boost."
+        />
       </div>
     </motion.div>
   );

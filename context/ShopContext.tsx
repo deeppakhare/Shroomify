@@ -125,6 +125,7 @@ interface ShopContextType {
   clearCart: () => void;
   toggleWishlist: (productId: string) => void;
   isWishlisted: (productId: string) => boolean;
+  clearWishlist: () => void;
   applyPromoCode: (code: string) => { ok: boolean; message: string };
   removePromoCode: () => void;
   getDiscountAmount: () => number;
@@ -341,6 +342,12 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const isWishlisted = (productId: string) => wishlist.includes(productId);
+
+  const clearWishlist = () => {
+    if (wishlist.length === 0) return;
+    setWishlist([]);
+    showToast('Wishlist cleared', 'info');
+  };
 
   const getCartTotal = () => {
     return cart.reduce((total, item) => total + item.price * item.quantity, 0);
@@ -622,6 +629,7 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         clearCart,
         toggleWishlist,
         isWishlisted,
+        clearWishlist,
         applyPromoCode,
         removePromoCode,
         getDiscountAmount,

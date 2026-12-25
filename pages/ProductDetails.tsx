@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   ShoppingCart,
-  ShoppingBag,
   ChefHat,
   Sparkles,
   Calendar,
@@ -19,9 +18,13 @@ import {
   Star,
   ArrowRight,
   CheckCircle,
+  Tag,
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import { SmartImage } from '../components/SmartImage';
+import { ProductRecommendations } from '../components/ProductRecommendations';
+import { StarRating } from '../components/StarRating';
+import { formatINR, getPricing } from '../utils/pricing';
 import { generateMushroomRecipe } from '../services/geminiService';
 import ReactMarkdown from 'react-markdown';
 import { motion } from 'motion/react';
@@ -71,14 +74,6 @@ export const ProductDetails: React.FC = () => {
 
   const product = products.find((p) => p.id === id);
 
-  const relatedProducts = useMemo(() => {
-    if (!product) return [];
-    const others = products.filter((p) => p.id !== product.id);
-    const sameCategory = others.filter((p) => p.category === product.category);
-    const rest = others.filter((p) => p.category !== product.category);
-    return [...sameCategory, ...rest].slice(0, 3);
-  }, [products, product]);
-
   if (!product) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-20 text-center">
@@ -97,6 +92,7 @@ export const ProductDetails: React.FC = () => {
   }
 
   const qtyInCart = cart.find((item) => item.id === product.id)?.quantity || 0;
+  const pricing = getPricing(product);
 
   const handleGetRecipe = async (overridePantry?: string) => {
     const ingredients = overridePantry !== undefined ? overridePantry : pantryInput;
@@ -199,6 +195,12 @@ export const ProductDetails: React.FC = () => {
               <Share2 className="h-4 w-4" />
             </button>
 
+            {pricing.hasDiscount && product.stock > 0 && (
+              <span className="absolute bottom-4 right-4 bg-rose-600 text-white px-3 py-1 rounded-full text-xs font-bold shadow-xs">
+                {pricing.discountPercent}% OFF
+              </span>
+            )}
+
             {product.stock === 0 ? (
               <div className="absolute inset-0 bg-stone-950/55 backdrop-blur-[1px] flex items-center justify-center pointer-events-none">
                 <span className="bg-stone-900 text-white px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">
@@ -286,10 +288,7 @@ export const ProductDetails: React.FC = () => {
               onClick={() => setActiveTab('reviews')}
               className="inline-flex items-center gap-2 hover:opacity-80 transition-opacity"
             >
-              <div className="flex text-amber-500 text-sm">
-                {'★'.repeat(Math.floor(product.rating))}
-              </div>
-              <span className="text-sm font-bold text-stone-900">{product.rating}</span>
+              <StarRating rating={product.rating} size={16} />
               <span className="text-sm text-stone-500 underline decoration-stone-300">
                 {product.reviews} reviews
               </span>
@@ -307,13 +306,24 @@ export const ProductDetails: React.FC = () => {
 
           <div className="mt-5 pb-5 border-b border-stone-200 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="flex items-baseline gap-2">
-                <p className="text-3xl sm:text-4xl font-bold text-emerald-800">₹{product.price}</p>
+              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                <p className="text-3xl sm:text-4xl font-bold text-emerald-800">
+                  {formatINR(pricing.price)}
+                </p>
+                {pricing.mrp && (
+                  <p className="text-base text-stone-400 line-through">{formatINR(pricing.mrp)}</p>
+                )}
                 <span className="text-sm text-stone-500">
                   / {product.category === 'Fresh' ? 'pack' : 'unit'}
                 </span>
               </div>
-              <p className="text-xs text-stone-500 mt-1">
+              {pricing.hasDiscount && (
+                <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
+                  <Tag className="h-3.5 w-3.5" /> Save {formatINR(pricing.savings)} (
+                  {pricing.discountPercent}% off MRP {formatINR(pricing.mrp!)})
+                </p>
+              )}
+              <p className="text-xs text-stone-500 mt-1.5">
                 Inclusive of all taxes • Free same-day Pune delivery
               </p>
             </div>
@@ -666,72 +676,16 @@ export const ProductDetails: React.FC = () => {
         </motion.div>
       </div>
 
-      {/* Related Products */}
-      {relatedProducts.length > 0 && (
-        <section className="mt-16 pt-12 border-t border-stone-200">
-          <div className="flex items-end justify-between mb-7">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-emerald-700">
-                Pair With Your Order
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-bold text-stone-900 mt-1">
-                More From Our Pune Farm
-              </h2>
-            </div>
-            <Link
-              to="/products"
-              className="text-sm font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1"
-            >
-              View All <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {relatedProducts.map((rel) => (
-              <div
-                key={rel.id}
-                className="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col group"
-              >
-                <Link
-                  to={`/product/${rel.id}`}
-                  className="aspect-[4/3] bg-stone-100 overflow-hidden block relative"
-                >
-                  <SmartImage
-                    src={rel.image}
-                    alt={rel.name}
-                    sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <span className="absolute top-3 left-3 bg-white/90 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase text-stone-700">
-                    {rel.category}
-                  </span>
-                </Link>
-                <div className="p-5 flex-1 flex flex-col">
-                  <Link to={`/product/${rel.id}`}>
-                    <h3 className="text-base font-bold text-stone-900 group-hover:text-emerald-700 transition-colors">
-                      {rel.name}
-                    </h3>
-                  </Link>
-                  <p className="text-xs text-stone-600 mt-1.5 line-clamp-2 flex-1">
-                    {rel.description}
-                  </p>
-                  <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between">
-                    <span className="text-lg font-bold text-stone-900">₹{rel.price}</span>
-                    <button
-                      type="button"
-                      onClick={() => addToCart(rel)}
-                      disabled={rel.stock === 0}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold disabled:opacity-40"
-                    >
-                      <ShoppingBag className="h-3.5 w-3.5" /> Add
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      {/* Complementary recommendations */}
+      <div className="mt-16 pt-12 border-t border-stone-200">
+        <ProductRecommendations
+          seed={product}
+          limit={3}
+          eyebrow="Complete the Harvest"
+          title="Pairs Well With Your Order"
+          description="Hand-picked pairings from our Pune farm — from pantry upgrades to grow-your-own kits."
+        />
+      </div>
 
       {/* Sticky mobile buy bar */}
       <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 backdrop-blur-md px-4 pt-3 pb-[calc(0.75rem_+_env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
@@ -742,7 +696,12 @@ export const ProductDetails: React.FC = () => {
             </p>
             <p className="text-sm font-bold text-stone-900 truncate">{product.name}</p>
             <p className="text-xs text-stone-500">
-              ₹{product.price}
+              {formatINR(pricing.price)}
+              {pricing.mrp && (
+                <span className="ml-1.5 text-stone-400 line-through">
+                  {formatINR(pricing.mrp)}
+                </span>
+              )}
               <span className="text-stone-400">
                 {' '}
                 / {product.category === 'Fresh' ? 'pack' : 'unit'}
@@ -757,7 +716,8 @@ export const ProductDetails: React.FC = () => {
             >
               <ShoppingCart className="h-4 w-4 flex-shrink-0" />
               <span className="truncate">
-                Add {quantity > 1 ? `${quantity} · ` : ''}₹{product.price * quantity}
+                Add {quantity > 1 ? `${quantity} · ` : ''}
+                {formatINR(pricing.price * quantity)}
               </span>
             </button>
           ) : (
