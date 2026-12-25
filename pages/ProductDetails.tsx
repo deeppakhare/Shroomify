@@ -23,6 +23,7 @@ import { useShop } from '../context/ShopContext';
 import { SmartImage } from '../components/SmartImage';
 import { ProductRecommendations } from '../components/ProductRecommendations';
 import { ProductReviews } from '../components/ProductReviews';
+import { RecentlyViewed } from '../components/RecentlyViewed';
 import { StarRating } from '../components/StarRating';
 import { formatINR, getPricing } from '../utils/pricing';
 import { generateMushroomRecipe } from '../services/geminiService';
@@ -46,6 +47,7 @@ export const ProductDetails: React.FC = () => {
     toggleWishlist,
     isWishlisted,
     showToast,
+    recordProductView,
   } = useShop();
 
   const [recipe, setRecipe] = useState<string | null>(null);
@@ -65,6 +67,11 @@ export const ProductDetails: React.FC = () => {
   }, [id]);
 
   const product = products.find((p) => p.id === id);
+
+  // Remember this product for the "Recently Viewed" rail on Home & PDP.
+  useEffect(() => {
+    if (product) recordProductView(product.id);
+  }, [product, recordProductView]);
 
   if (!product) {
     return (
@@ -558,6 +565,11 @@ export const ProductDetails: React.FC = () => {
             )}
           </div>
         </motion.div>
+      </div>
+
+      {/* Recently viewed (excluding the current product) */}
+      <div className="mt-16 pt-12 border-t border-stone-200">
+        <RecentlyViewed excludeId={product.id} limit={4} />
       </div>
 
       {/* Complementary recommendations */}

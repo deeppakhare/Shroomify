@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Truck, Award, Leaf, ShieldCheck, Sun, Droplets, Sparkles } from 'lucide-react';
 import { ProductCard } from '../components/ProductCard';
+import { RecentlyViewed } from '../components/RecentlyViewed';
 import { useShop } from '../context/ShopContext';
 import { motion } from 'motion/react';
 
@@ -260,8 +261,11 @@ export const Home: React.FC = () => {
         )}
       </section>
 
+      {/* Recently Viewed — only renders when the shopper has browsing history */}
+      <RecentlyViewed className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-0 w-full" />
+
       {/* Subscription CTA Banner */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 w-full">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
         <div className="rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-950 to-stone-950 text-white p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 shadow-xl">
           <div className="max-w-xl">
             <span className="text-xs font-bold uppercase tracking-widest text-emerald-300">

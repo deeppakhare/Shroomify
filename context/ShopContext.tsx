@@ -25,6 +25,7 @@ const STORAGE_KEYS = {
   orders: 'shroomify_v1_orders',
   blogs: 'shroomify_v1_blogs',
   wishlist: 'shroomify_v1_wishlist',
+  recentlyViewed: 'shroomify_v1_recently_viewed',
   subscriptions: 'shroomify_v1_subscriptions',
   promo: 'shroomify_v1_promo',
   checkoutInfo: 'shroomify_v1_checkout_info',
@@ -144,6 +145,7 @@ interface ShopContextType {
   orders: Order[];
   blogs: BlogPost[];
   wishlist: string[];
+  recentlyViewed: string[];
   subscriptions: ActiveSubscription[];
   appliedPromo: string | null;
   toasts: ToastMessage[];
@@ -163,6 +165,8 @@ interface ShopContextType {
   toggleWishlist: (productId: string) => void;
   isWishlisted: (productId: string) => boolean;
   clearWishlist: () => void;
+  recordProductView: (productId: string) => void;
+  clearRecentlyViewed: () => void;
   helpfulReviewIds: string[];
   toggleReviewHelpful: (reviewId: string) => void;
   applyPromoCode: (code: string) => { ok: boolean; message: string };
@@ -204,6 +208,10 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     readStorage(STORAGE_KEYS.blogs, INITIAL_BLOGS)
   );
   const [wishlist, setWishlist] = useState<string[]>(() => readStorage(STORAGE_KEYS.wishlist, []));
+  const [recentlyViewed, setRecentlyViewed] = useState<string[]>(() => {
+    const stored = readStorage<string[]>(STORAGE_KEYS.recentlyViewed, []);
+    return Array.isArray(stored) ? stored.slice(0, 8) : [];
+  });
   const [helpfulReviewIds, setHelpfulReviewIds] = useState<string[]>(() =>
     readStorage(STORAGE_KEYS.reviewHelpful, [])
   );
@@ -225,13 +233,25 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       window.localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders));
       window.localStorage.setItem(STORAGE_KEYS.blogs, JSON.stringify(blogs));
       window.localStorage.setItem(STORAGE_KEYS.wishlist, JSON.stringify(wishlist));
+      window.localStorage.setItem(STORAGE_KEYS.recentlyViewed, JSON.stringify(recentlyViewed));
       window.localStorage.setItem(STORAGE_KEYS.subscriptions, JSON.stringify(subscriptions));
       window.localStorage.setItem(STORAGE_KEYS.promo, JSON.stringify(appliedPromo));
       window.localStorage.setItem(STORAGE_KEYS.reviewHelpful, JSON.stringify(helpfulReviewIds));
     } catch {
       // Ignore storage quota errors in restricted environments
     }
-  }, [products, cart, user, orders, blogs, wishlist, helpfulReviewIds, subscriptions, appliedPromo]);
+  }, [
+    products,
+    cart,
+    user,
+    orders,
+    blogs,
+    wishlist,
+    recentlyViewed,
+    helpfulReviewIds,
+    subscriptions,
+    appliedPromo,
+  ]);
 
   // Reconcile the persisted cart against the live catalog (price / stock changes,
   // deleted products). Runs on mount and whenever the catalog changes.
@@ -384,6 +404,18 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setWishlist([]);
     showToast('Wishlist cleared', 'info');
   };
+
+  const recordProductView = useCallback((productId: string) => {
+    setRecentlyViewed((prev) => {
+      if (prev[0] === productId) return prev;
+      return [productId, ...prev.filter((id) => id !== productId)].slice(0, 8);
+    });
+  }, []);
+
+  const clearRecentlyViewed = useCallback(() => {
+    setRecentlyViewed([]);
+    showToast('Browsing history cleared', 'info');
+  }, [showToast]);
 
   const toggleReviewHelpful = (reviewId: string) => {
     setHelpfulReviewIds((prev) =>
@@ -641,6 +673,7 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setCart([]);
     setOrders([]);
     setWishlist([]);
+    setRecentlyViewed([]);
     setHelpfulReviewIds([]);
     setSubscriptions([]);
     setAppliedPromo(null);
@@ -673,6 +706,9 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         toggleWishlist,
         isWishlisted,
         clearWishlist,
+        recentlyViewed,
+        recordProductView,
+        clearRecentlyViewed,
         helpfulReviewIds,
         toggleReviewHelpful,
         applyPromoCode,
