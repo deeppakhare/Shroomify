@@ -1,29 +1,52 @@
-import React, { useEffect } from 'react';
+import React, { lazy, Suspense, useEffect } from 'react';
 import { HashRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'motion/react';
 import { Leaf, MapPin, Mail, Phone, ShieldCheck } from 'lucide-react';
 import { ShopProvider } from './context/ShopContext';
 import { Navbar } from './components/Navbar';
+import { CartDrawer } from './components/CartDrawer';
+import { PageLoader } from './components/PageLoader';
 import { ToastContainer } from './components/Toast';
 import { Home } from './pages/Home';
-import { Shop } from './pages/Shop';
-import { ProductDetails } from './pages/ProductDetails';
-import { Cart } from './pages/Cart';
-import { Checkout } from './pages/Checkout';
-import { Login } from './pages/Login';
-import { Dashboard } from './pages/Dashboard';
-import { Admin } from './pages/Admin';
-import { Blog } from './pages/Blog';
-import { Recipes } from './pages/Recipes';
-import { GrowGuide } from './pages/GrowGuide';
-import { FarmTour } from './pages/FarmTour';
-import { Nutrition } from './pages/Nutrition';
-import { About, Contact, Subscription, BulkInquiry, Legal } from './pages/StaticPages';
+
+// Route-level code splitting: Home stays eager for the fastest first paint,
+// every other page is loaded on demand with a skeleton fallback.
+const Shop = lazy(() => import('./pages/Shop').then((m) => ({ default: m.Shop })));
+const ProductDetails = lazy(() =>
+  import('./pages/ProductDetails').then((m) => ({ default: m.ProductDetails }))
+);
+const Cart = lazy(() => import('./pages/Cart').then((m) => ({ default: m.Cart })));
+const Checkout = lazy(() => import('./pages/Checkout').then((m) => ({ default: m.Checkout })));
+const OrderConfirmation = lazy(() =>
+  import('./pages/OrderConfirmation').then((m) => ({ default: m.OrderConfirmation }))
+);
+const Login = lazy(() => import('./pages/Login').then((m) => ({ default: m.Login })));
+const Dashboard = lazy(() => import('./pages/Dashboard').then((m) => ({ default: m.Dashboard })));
+const Admin = lazy(() => import('./pages/Admin').then((m) => ({ default: m.Admin })));
+const Blog = lazy(() => import('./pages/Blog').then((m) => ({ default: m.Blog })));
+const Recipes = lazy(() => import('./pages/Recipes').then((m) => ({ default: m.Recipes })));
+const GrowGuide = lazy(() => import('./pages/GrowGuide').then((m) => ({ default: m.GrowGuide })));
+const FarmTour = lazy(() => import('./pages/FarmTour').then((m) => ({ default: m.FarmTour })));
+const Nutrition = lazy(() => import('./pages/Nutrition').then((m) => ({ default: m.Nutrition })));
+const About = lazy(() => import('./pages/StaticPages').then((m) => ({ default: m.About })));
+const Contact = lazy(() => import('./pages/StaticPages').then((m) => ({ default: m.Contact })));
+const Subscription = lazy(() =>
+  import('./pages/StaticPages').then((m) => ({ default: m.Subscription }))
+);
+const BulkInquiry = lazy(() =>
+  import('./pages/StaticPages').then((m) => ({ default: m.BulkInquiry }))
+);
+const Legal = lazy(() => import('./pages/StaticPages').then((m) => ({ default: m.Legal })));
+
+const withSuspense = (element: React.ReactNode) => (
+  <Suspense fallback={<PageLoader />}>{element}</Suspense>
+);
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Instant jump on navigation (smooth-scroll on route change feels laggy).
+    window.scrollTo(0, 0);
   }, [pathname]);
   return null;
 };
@@ -105,23 +128,25 @@ const AnimatedRoutes = () => {
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<Home />} />
-        <Route path="/products" element={<Shop />} />
-        <Route path="/product/:id" element={<ProductDetails />} />
-        <Route path="/recipes" element={<Recipes />} />
-        <Route path="/grow-guide" element={<GrowGuide />} />
-        <Route path="/farm-tour" element={<FarmTour />} />
-        <Route path="/nutrition" element={<Nutrition />} />
-        <Route path="/cart" element={<Cart />} />
-        <Route path="/checkout" element={<Checkout />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="/blog" element={<Blog />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/subscription" element={<Subscription />} />
-        <Route path="/bulk" element={<BulkInquiry />} />
-        <Route path="/legal" element={<Legal />} />
+        <Route path="/products" element={withSuspense(<Shop />)} />
+        <Route path="/product/:id" element={withSuspense(<ProductDetails />)} />
+        <Route path="/recipes" element={withSuspense(<Recipes />)} />
+        <Route path="/grow-guide" element={withSuspense(<GrowGuide />)} />
+        <Route path="/farm-tour" element={withSuspense(<FarmTour />)} />
+        <Route path="/nutrition" element={withSuspense(<Nutrition />)} />
+        <Route path="/cart" element={withSuspense(<Cart />)} />
+        <Route path="/checkout" element={withSuspense(<Checkout />)} />
+        <Route path="/order/:id" element={withSuspense(<OrderConfirmation />)} />
+        <Route path="/login" element={withSuspense(<Login />)} />
+        <Route path="/dashboard" element={withSuspense(<Dashboard />)} />
+        <Route path="/admin" element={withSuspense(<Admin />)} />
+        <Route path="/blog" element={withSuspense(<Blog />)} />
+        <Route path="/about" element={withSuspense(<About />)} />
+        <Route path="/contact" element={withSuspense(<Contact />)} />
+        <Route path="/subscription" element={withSuspense(<Subscription />)} />
+        <Route path="/bulk" element={withSuspense(<BulkInquiry />)} />
+        <Route path="/legal" element={withSuspense(<Legal />)} />
+        <Route path="*" element={withSuspense(<Home />)} />
       </Routes>
     </AnimatePresence>
   );
@@ -138,6 +163,7 @@ function App() {
             <AnimatedRoutes />
           </main>
           <Footer />
+          <CartDrawer />
           <ToastContainer />
         </div>
       </Router>

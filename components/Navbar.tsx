@@ -22,7 +22,7 @@ const EXPLORE_LINKS = [
 ];
 
 export const Navbar: React.FC = () => {
-  const { cart, user, logout } = useShop();
+  const { cart, user, logout, openCart } = useShop();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isExploreOpen, setIsExploreOpen] = useState(false);
@@ -208,10 +208,12 @@ export const Navbar: React.FC = () => {
                 </Link>
               )}
 
-              <Link
-                to="/cart"
-                aria-label={`Shopping cart with ${totalItems} items`}
-                className="relative p-2 rounded-full bg-stone-100 hover:bg-emerald-50 text-stone-700 hover:text-emerald-700 transition-colors"
+              <button
+                type="button"
+                onClick={openCart}
+                aria-haspopup="dialog"
+                aria-label={`Open cart with ${totalItems} ${totalItems === 1 ? 'item' : 'items'}`}
+                className="relative p-2 rounded-full bg-stone-100 hover:bg-emerald-50 text-stone-700 hover:text-emerald-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
               >
                 <ShoppingCart className="h-5 w-5" />
                 <AnimatePresence>
@@ -227,14 +229,19 @@ export const Navbar: React.FC = () => {
                     </motion.span>
                   )}
                 </AnimatePresence>
-              </Link>
+              </button>
             </div>
 
             {/* Mobile / Tablet Controls */}
             <div className="flex items-center gap-2 lg:hidden">
-              <Link
-                to="/cart"
-                aria-label="Shopping cart"
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  openCart();
+                }}
+                aria-haspopup="dialog"
+                aria-label={`Open cart with ${totalItems} ${totalItems === 1 ? 'item' : 'items'}`}
                 className="relative p-2 text-stone-700 hover:text-emerald-700"
               >
                 <ShoppingCart className="h-5 w-5" />
@@ -243,7 +250,7 @@ export const Navbar: React.FC = () => {
                     {totalItems}
                   </span>
                 )}
-              </Link>
+              </button>
               <motion.button
                 whileTap={{ scale: 0.92 }}
                 onClick={() => setIsMenuOpen(!isMenuOpen)}

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import { Product } from '../types';
+import { SmartImage } from '../components/SmartImage';
 import { motion, AnimatePresence } from 'motion/react';
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'rating';
@@ -46,11 +47,16 @@ export const Shop: React.FC = () => {
 
   useEffect(() => {
     if (!quickViewProduct) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setQuickViewProduct(null);
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [quickViewProduct]);
 
   const categories = useMemo(
@@ -479,9 +485,10 @@ export const Shop: React.FC = () => {
                   >
                     <div className="relative aspect-[4/3] bg-stone-100 overflow-hidden">
                       <Link to={`/product/${product.id}`} className="block w-full h-full">
-                        <img
+                        <SmartImage
                           src={product.image}
                           alt={product.name}
+                          sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw"
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                       </Link>
@@ -588,9 +595,11 @@ export const Shop: React.FC = () => {
                     to={`/product/${product.id}`}
                     className="relative w-full sm:w-44 h-44 sm:h-36 rounded-xl overflow-hidden bg-stone-100 flex-shrink-0"
                   >
-                    <img
+                    <SmartImage
                       src={product.image}
                       alt={product.name}
+                      widths={[240, 480, 720]}
+                      sizes="(min-width: 640px) 176px, 100vw"
                       className="w-full h-full object-cover"
                     />
                     <span className="absolute top-2.5 left-2.5 bg-white/90 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase text-stone-700">
@@ -670,6 +679,9 @@ export const Shop: React.FC = () => {
             onClick={() => setQuickViewProduct(null)}
           >
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Quick view: ${quickViewProduct.name}`}
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
@@ -678,9 +690,11 @@ export const Shop: React.FC = () => {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="relative bg-stone-100 min-h-[240px]">
-                <img
+                <SmartImage
                   src={quickViewProduct.image}
                   alt={quickViewProduct.name}
+                  priority
+                  sizes="(min-width: 640px) 320px, 100vw"
                   className="w-full h-full object-cover"
                 />
                 <span className="absolute top-3 left-3 bg-white/90 px-3 py-1 rounded-full text-xs font-bold uppercase text-stone-800">

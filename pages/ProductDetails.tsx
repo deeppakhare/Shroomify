@@ -21,6 +21,7 @@ import {
   CheckCircle,
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
+import { SmartImage } from '../components/SmartImage';
 import { generateMushroomRecipe } from '../services/geminiService';
 import ReactMarkdown from 'react-markdown';
 import { motion } from 'motion/react';
@@ -126,7 +127,7 @@ export const ProductDetails: React.FC = () => {
 
   const handleBuyNow = () => {
     if (product.stock === 0) return;
-    addToCart(product, quantity);
+    addToCart(product, quantity, { openDrawer: false });
     navigate('/cart');
   };
 
@@ -150,7 +151,7 @@ export const ProductDetails: React.FC = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10"
+      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-28 lg:pb-12"
     >
       {/* Breadcrumbs */}
       <nav className="flex items-center gap-2 text-xs sm:text-sm text-stone-500 mb-8">
@@ -176,9 +177,12 @@ export const ProductDetails: React.FC = () => {
           className="lg:col-span-6 space-y-4 mb-10 lg:mb-0 lg:sticky lg:top-28"
         >
           <div className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-stone-100 border border-stone-200 shadow-sm group">
-            <img
+            <SmartImage
               src={product.image}
               alt={product.name}
+              priority
+              widths={[600, 900, 1200]}
+              sizes="(min-width: 1024px) 560px, 92vw"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
             />
 
@@ -567,9 +571,11 @@ export const ProductDetails: React.FC = () => {
                         <p className="text-stone-600 text-sm">{review.comment}</p>
                         {review.imageUrl && (
                           <div className="mt-3">
-                            <img
+                            <SmartImage
                               src={review.imageUrl}
                               alt="Customer review"
+                              widths={[160, 320]}
+                              sizes="80px"
                               className="w-20 h-20 object-cover rounded-lg border border-stone-200"
                             />
                           </div>
@@ -690,9 +696,10 @@ export const ProductDetails: React.FC = () => {
                   to={`/product/${rel.id}`}
                   className="aspect-[4/3] bg-stone-100 overflow-hidden block relative"
                 >
-                  <img
+                  <SmartImage
                     src={rel.image}
                     alt={rel.name}
+                    sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <span className="absolute top-3 left-3 bg-white/90 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase text-stone-700">
@@ -725,6 +732,45 @@ export const ProductDetails: React.FC = () => {
           </div>
         </section>
       )}
+
+      {/* Sticky mobile buy bar */}
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 backdrop-blur-md px-4 pt-3 pb-[calc(0.75rem_+_env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
+        <div className="max-w-7xl mx-auto flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-700">
+              {product.category === 'Fresh' ? 'Fresh harvest' : product.category}
+            </p>
+            <p className="text-sm font-bold text-stone-900 truncate">{product.name}</p>
+            <p className="text-xs text-stone-500">
+              ₹{product.price}
+              <span className="text-stone-400">
+                {' '}
+                / {product.category === 'Fresh' ? 'pack' : 'unit'}
+              </span>
+            </p>
+          </div>
+          {product.stock > 0 ? (
+            <button
+              type="button"
+              onClick={() => addToCart(product, quantity)}
+              className="inline-flex items-center justify-center gap-2 h-12 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white text-sm font-semibold shadow-sm transition-transform flex-shrink-0 max-w-[58vw]"
+            >
+              <ShoppingCart className="h-4 w-4 flex-shrink-0" />
+              <span className="truncate">
+                Add {quantity > 1 ? `${quantity} · ` : ''}₹{product.price * quantity}
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="h-12 px-5 rounded-xl bg-stone-200 text-stone-500 text-sm font-semibold cursor-not-allowed flex-shrink-0"
+            >
+              Sold Out
+            </button>
+          )}
+        </div>
+      </div>
     </motion.div>
   );
 };

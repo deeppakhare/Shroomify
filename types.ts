@@ -46,6 +46,30 @@ export interface Order {
   deliverySlot?: string;
   paymentMethod?: string;
   address?: string;
+  /** Order snapshot captured at checkout (Phase 1) */
+  customerName?: string;
+  email?: string;
+  phone?: string;
+  city?: string;
+  pincode?: string;
+  notes?: string;
+  paymentDetail?: string;
+  subtotal?: number;
+  discount?: number;
+  promo?: string | null;
+}
+
+export interface PlaceOrderDetails {
+  name: string;
+  email: string;
+  phone: string;
+  address: string;
+  city: string;
+  pincode: string;
+  slot: string;
+  payment: string;
+  paymentDetail?: string;
+  notes?: string;
 }
 
 export interface SubscriptionPlan {

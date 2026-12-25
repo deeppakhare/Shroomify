@@ -3,9 +3,6 @@ import { useShop } from '../context/ShopContext';
 import { Link } from 'react-router-dom';
 import {
   Package,
-  Truck,
-  CheckCircle,
-  Clock,
   RefreshCw,
   Star,
   Image as ImageIcon,
@@ -17,51 +14,8 @@ import {
   Trash2,
 } from 'lucide-react';
 import { Order, Product } from '../types';
-
-const OrderStatusStepper = ({ status }: { status: Order['status'] }) => {
-  const steps: Order['status'][] = ['Received', 'Harvested', 'Packed', 'Shipped', 'Delivered'];
-  const currentStepIndex = Math.max(0, steps.indexOf(status));
-
-  return (
-    <div className="w-full py-5">
-      <div className="relative flex items-center justify-between">
-        <div className="absolute left-4 right-4 top-4 h-1 bg-stone-200 z-0 rounded-full" />
-        <div
-          className="absolute left-4 top-4 h-1 bg-emerald-600 z-0 rounded-full transition-all duration-500"
-          style={{ width: `calc(${(currentStepIndex / (steps.length - 1)) * 100}% - 2rem)` }}
-        />
-
-        {steps.map((step, index) => {
-          const isCompleted = index <= currentStepIndex;
-          return (
-            <div key={step} className="relative z-10 flex flex-col items-center">
-              <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-colors ${
-                  isCompleted
-                    ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs'
-                    : 'bg-white border-stone-300 text-stone-400'
-                }`}
-              >
-                {index === 0 && <Clock size={14} />}
-                {index === 1 && <Package size={14} />}
-                {index === 2 && <Package size={14} />}
-                {index === 3 && <Truck size={14} />}
-                {index === 4 && <CheckCircle size={14} />}
-              </div>
-              <span
-                className={`text-[11px] sm:text-xs mt-1.5 font-medium ${
-                  isCompleted ? 'text-emerald-800 font-semibold' : 'text-stone-400'
-                }`}
-              >
-                {step}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-};
+import { OrderStatusStepper } from '../components/OrderStatusStepper';
+import { SmartImage } from '../components/SmartImage';
 
 interface ReviewModalProps {
   isOpen: boolean;
@@ -137,9 +91,11 @@ const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, productName,
                 <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
               </label>
               {image && (
-                <img
+                <SmartImage
                   src={image}
                   alt="Preview"
+                  widths={[96]}
+                  sizes="48px"
                   className="h-12 w-12 object-cover rounded-xl border border-stone-200"
                 />
               )}
@@ -184,6 +140,8 @@ export const Dashboard: React.FC = () => {
     skipNextDelivery,
     cancelSubscription,
     resetDemoData,
+    openCart,
+    showToast,
   } = useShop();
   const [activeTab, setActiveTab] = useState<'orders' | 'wishlist' | 'subscriptions'>('orders');
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
@@ -216,7 +174,19 @@ export const Dashboard: React.FC = () => {
   );
 
   const handleReorder = (order: Order) => {
-    order.items.forEach((item) => addToCart(item, item.quantity));
+    let added = 0;
+    order.items.forEach((item) => {
+      const liveProduct = products.find((p) => p.id === item.id);
+      if (!liveProduct || liveProduct.stock <= 0) return;
+      addToCart(liveProduct, item.quantity, { openDrawer: false, silent: true });
+      added += 1;
+    });
+    if (added === 0) {
+      showToast('These items are currently out of stock', 'error');
+      return;
+    }
+    showToast('Items from your previous order were added to your cart', 'success');
+    openCart();
   };
 
   const openReviewModal = (product: Product) => {
@@ -326,12 +296,20 @@ export const Dashboard: React.FC = () => {
                       </div>
                       <div className="text-right">
                         <p className="text-base font-bold text-stone-900">₹{order.total}</p>
-                        <button
-                          onClick={() => handleReorder(order)}
-                          className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1 mt-0.5"
-                        >
-                          <RefreshCw size={12} /> Reorder All
-                        </button>
+                        <div className="flex items-center justify-end gap-3 mt-0.5">
+                          <Link
+                            to={`/order/${order.id}`}
+                            className="text-xs font-semibold text-stone-500 hover:text-stone-800"
+                          >
+                            View receipt
+                          </Link>
+                          <button
+                            onClick={() => handleReorder(order)}
+                            className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1"
+                          >
+                            <RefreshCw size={12} /> Reorder All
+                          </button>
+                        </div>
                       </div>
                     </div>
 
@@ -401,9 +379,10 @@ export const Dashboard: React.FC = () => {
                       className="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-xs flex flex-col"
                     >
                       <Link to={`/product/${product.id}`} className="aspect-[16/10] bg-stone-100 block">
-                        <img
+                        <SmartImage
                           src={product.image}
                           alt={product.name}
+                          sizes="(min-width: 640px) 300px, 92vw"
                           className="w-full h-full object-cover"
                         />
                       </Link>

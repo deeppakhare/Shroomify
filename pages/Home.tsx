@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Truck, Award, Leaf, ShieldCheck, Sun, Droplets, ShoppingBag, Sparkles, Clock, Heart } from 'lucide-react';
+import { SmartImage } from '../components/SmartImage';
 import { useShop } from '../context/ShopContext';
 import { motion } from 'motion/react';
 
@@ -43,6 +44,9 @@ export const Home: React.FC = () => {
             transition={{ duration: 1.2 }}
             src="https://i.guim.co.uk/img/media/b9e09f1a5c3050fd2c585994a2c1e71f2745894f/0_523_3762_2258/master/3762.jpg?width=1200&dpr=1&s=none&crop=none"
             alt="Shroomify Oyster Mushroom Vertical Farm"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-stone-950/95 via-stone-950/75 to-stone-900/35" />
@@ -211,9 +215,10 @@ export const Home: React.FC = () => {
             >
               <div className="relative aspect-[4/3] bg-stone-100 overflow-hidden">
                 <Link to={`/product/${product.id}`} className="block w-full h-full">
-                  <img
+                  <SmartImage
                     src={product.image}
                     alt={product.name}
+                    sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 </Link>

@@ -8,6 +8,7 @@ import {
   Review,
   SubscriptionPlan,
   ActiveSubscription,
+  PlaceOrderDetails,
 } from '../types';
 import { INITIAL_PRODUCTS, INITIAL_BLOGS, PROMO_CODES } from '../constants';
 
@@ -26,7 +27,62 @@ const STORAGE_KEYS = {
   wishlist: 'shroomify_v1_wishlist',
   subscriptions: 'shroomify_v1_subscriptions',
   promo: 'shroomify_v1_promo',
+  checkoutInfo: 'shroomify_v1_checkout_info',
 } as const;
+
+interface CartReconciliationResult {
+  items: CartItem[];
+  notices: string[];
+  changed: boolean;
+}
+
+/**
+ * Keeps a persisted cart in sync with the live catalog: drops deleted / sold-out
+ * SKUs, clamps quantities to available stock and refreshes prices + images.
+ */
+function reconcileCartWithCatalog(cart: CartItem[], products: Product[]): CartReconciliationResult {
+  if (cart.length === 0) return { items: cart, notices: [], changed: false };
+
+  const notices: string[] = [];
+  const items: CartItem[] = [];
+  let changed = false;
+
+  for (const item of cart) {
+    const live = products.find((p) => p.id === item.id);
+    if (!live) {
+      notices.push(`"${item.name}" is no longer available and was removed from your cart.`);
+      changed = true;
+      continue;
+    }
+    if (live.stock <= 0) {
+      notices.push(`"${live.name}" just sold out and was removed from your cart.`);
+      changed = true;
+      continue;
+    }
+    if (live.price !== item.price) {
+      notices.push(`Price of "${live.name}" changed to ₹${live.price}.`);
+      changed = true;
+    }
+    const quantity = Math.min(item.quantity, live.stock);
+    if (quantity !== item.quantity) {
+      notices.push(
+        `Only ${live.stock} left of "${live.name}" — quantity updated to ${quantity}.`
+      );
+      changed = true;
+    }
+    if (
+      live.name !== item.name ||
+      live.image !== item.image ||
+      live.stock !== item.stock ||
+      live.category !== item.category
+    ) {
+      changed = true;
+    }
+    items.push({ ...live, quantity });
+  }
+
+  return { items, notices, changed };
+}
 
 function readStorage<T>(key: string, fallback: T): T {
   try {
@@ -54,7 +110,16 @@ interface ShopContextType {
   subscriptions: ActiveSubscription[];
   appliedPromo: string | null;
   toasts: ToastMessage[];
-  addToCart: (product: Product, quantity?: number) => void;
+  isCartOpen: boolean;
+  openCart: () => void;
+  closeCart: () => void;
+  cartNotices: string[];
+  dismissCartNotices: () => void;
+  addToCart: (
+    product: Product,
+    quantity?: number,
+    options?: { openDrawer?: boolean; silent?: boolean }
+  ) => void;
   updateCartQuantity: (productId: string, quantity: number) => void;
   removeFromCart: (productId: string) => void;
   clearCart: () => void;
@@ -66,7 +131,7 @@ interface ShopContextType {
   getFinalTotal: () => number;
   login: (email: string, role?: 'customer' | 'admin') => void;
   logout: () => void;
-  placeOrder: (deliveryDetails: { address: string; slot: string; payment: string }) => void;
+  placeOrder: (deliveryDetails: PlaceOrderDetails) => Order | null;
   updateOrderStatus: (orderId: string, status: Order['status']) => void;
   subscribeToPlan: (plan: SubscriptionPlan) => void;
   toggleSubscriptionStatus: (subId: string) => void;
@@ -105,6 +170,8 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     readStorage(STORAGE_KEYS.promo, null)
   );
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [cartNotices, setCartNotices] = useState<string[]>([]);
 
   useEffect(() => {
     try {
@@ -120,6 +187,29 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       // Ignore storage quota errors in restricted environments
     }
   }, [products, cart, user, orders, blogs, wishlist, subscriptions, appliedPromo]);
+
+  // Reconcile the persisted cart against the live catalog (price / stock changes,
+  // deleted products). Runs on mount and whenever the catalog changes.
+  useEffect(() => {
+    const result = reconcileCartWithCatalog(cart, products);
+    if (result.changed) {
+      setCart(result.items);
+      if (result.notices.length > 0) {
+        setCartNotices((prev) => {
+          const merged = [...prev];
+          result.notices.forEach((notice) => {
+            if (!merged.includes(notice)) merged.push(notice);
+          });
+          return merged;
+        });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [products]);
+
+  const openCart = useCallback(() => setIsCartOpen(true), []);
+  const closeCart = useCallback(() => setIsCartOpen(false), []);
+  const dismissCartNotices = useCallback(() => setCartNotices([]), []);
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -152,23 +242,56 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     showToast('Signed out successfully', 'info');
   };
 
-  const addToCart = (product: Product, quantity = 1) => {
+  const addToCart = (
+    product: Product,
+    quantity = 1,
+    options: { openDrawer?: boolean; silent?: boolean } = {}
+  ) => {
+    const { openDrawer = true, silent = false } = options;
+
     if (product.stock <= 0) {
       showToast(`${product.name} is currently out of stock`, 'error');
+      return;
+    }
+
+    const requestedQty = Math.max(1, quantity);
+    const existingQty = cart.find((item) => item.id === product.id)?.quantity ?? 0;
+    const maxAllowed = Math.min(product.stock, existingQty + requestedQty);
+
+    if (existingQty >= product.stock) {
+      if (!silent) {
+        showToast(
+          `Only ${product.stock} ${product.stock === 1 ? 'unit' : 'units'} of ${product.name} available`,
+          'info'
+        );
+      }
+      if (openDrawer) setIsCartOpen(true);
       return;
     }
 
     setCart((prev) => {
       const existing = prev.find((item) => item.id === product.id);
       if (existing) {
-        const nextQty = Math.min(product.stock, existing.quantity + quantity);
         return prev.map((item) =>
-          item.id === product.id ? { ...item, quantity: nextQty } : item
+          item.id === product.id
+            ? { ...item, ...product, quantity: Math.min(product.stock, existing.quantity + requestedQty) }
+            : item
         );
       }
-      return [...prev, { ...product, quantity: Math.min(product.stock, Math.max(1, quantity)) }];
+      return [...prev, { ...product, quantity: Math.min(product.stock, requestedQty) }];
     });
-    showToast(`Added ${product.name} to cart`, 'success');
+
+    if (!silent) {
+      if (existingQty + requestedQty > product.stock) {
+        showToast(
+          `Added ${product.name} — cart limited to ${maxAllowed} available`,
+          'info'
+        );
+      } else {
+        showToast(`Added ${product.name} to cart`, 'success');
+      }
+    }
+    if (openDrawer) setIsCartOpen(true);
   };
 
   const updateCartQuantity = (productId: string, quantity: number) => {
@@ -193,6 +316,8 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const clearCart = () => {
     setCart([]);
     setAppliedPromo(null);
+    setCartNotices([]);
+    setIsCartOpen(false);
   };
 
   const toggleWishlist = (productId: string) => {
@@ -251,25 +376,73 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return Math.max(0, getCartTotal() - getDiscountAmount());
   };
 
-  const placeOrder = (deliveryDetails: { address: string; slot: string; payment: string }) => {
-    if (!user) return;
-    const finalTotal = getFinalTotal();
+  const placeOrder = (deliveryDetails: PlaceOrderDetails): Order | null => {
+    if (cart.length === 0) {
+      showToast('Your cart is empty', 'error');
+      return null;
+    }
+
+    // Re-validate stock + product availability right before confirming.
+    const problems: string[] = [];
+    const liveItems: CartItem[] = [];
+    for (const item of cart) {
+      const live = products.find((p) => p.id === item.id);
+      if (!live) {
+        problems.push(`"${item.name}" is no longer available`);
+        continue;
+      }
+      if (live.stock <= 0) {
+        problems.push(`"${live.name}" is out of stock`);
+        continue;
+      }
+      if (item.quantity > live.stock) {
+        problems.push(`Only ${live.stock} of "${live.name}" available`);
+        continue;
+      }
+      liveItems.push({ ...live, quantity: item.quantity });
+    }
+
+    if (problems.length > 0) {
+      showToast(problems[0], 'error');
+      const reconciled = reconcileCartWithCatalog(cart, products);
+      setCart(reconciled.items);
+      return null;
+    }
+
+    const subtotal = liveItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const discount = getDiscountAmount();
+    const finalTotal = Math.max(0, subtotal - discount);
+
     const newOrder: Order = {
       id: Date.now().toString(),
-      date: new Date().toLocaleDateString(),
-      items: [...cart],
+      date: new Date().toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }),
+      items: liveItems,
       total: finalTotal,
+      subtotal,
+      discount,
+      promo: appliedPromo,
       status: 'Received',
-      userId: user.id,
+      userId: user?.id ?? 'guest',
+      customerName: deliveryDetails.name,
+      email: deliveryDetails.email,
+      phone: deliveryDetails.phone,
+      address: `${deliveryDetails.address}, ${deliveryDetails.city} - ${deliveryDetails.pincode}`,
+      city: deliveryDetails.city,
+      pincode: deliveryDetails.pincode,
       deliverySlot: deliveryDetails.slot,
       paymentMethod: deliveryDetails.payment,
-      address: deliveryDetails.address,
+      paymentDetail: deliveryDetails.paymentDetail,
+      notes: deliveryDetails.notes?.trim() || undefined,
     };
     setOrders((prev) => [newOrder, ...prev]);
 
     setProducts((prevProducts) =>
       prevProducts.map((p) => {
-        const cartItem = cart.find((c) => c.id === p.id);
+        const cartItem = liveItems.find((c) => c.id === p.id);
         if (cartItem) {
           return { ...p, stock: Math.max(0, p.stock - cartItem.quantity) };
         }
@@ -279,6 +452,7 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     clearCart();
     showToast(`Order #${newOrder.id.slice(-6)} placed!`, 'success');
+    return newOrder;
   };
 
   const updateOrderStatus = (orderId: string, status: Order['status']) => {
@@ -412,6 +586,8 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setWishlist([]);
     setSubscriptions([]);
     setAppliedPromo(null);
+    setCartNotices([]);
+    setIsCartOpen(false);
     showToast('Demo data restored to defaults', 'info');
   };
 
@@ -427,6 +603,11 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         subscriptions,
         appliedPromo,
         toasts,
+        isCartOpen,
+        openCart,
+        closeCart,
+        cartNotices,
+        dismissCartNotices,
         addToCart,
         updateCartQuantity,
         removeFromCart,

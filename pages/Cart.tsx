@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Trash2, ArrowLeft, Plus, Minus, ShoppingBag, ShieldCheck, ArrowRight, Tag, X } from 'lucide-react';
+import { Trash2, ArrowLeft, Plus, Minus, ShoppingBag, ShieldCheck, ArrowRight, Tag, X, AlertTriangle } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
+import { SmartImage } from '../components/SmartImage';
 import { PROMO_CODES } from '../constants';
 import { motion } from 'motion/react';
 
@@ -18,14 +19,48 @@ export const Cart: React.FC = () => {
     removePromoCode,
     getDiscountAmount,
     getFinalTotal,
+    cartNotices,
+    dismissCartNotices,
   } = useShop();
   const navigate = useNavigate();
   const [promoInput, setPromoInput] = useState('');
   const [promoFeedback, setPromoFeedback] = useState<string | null>(null);
 
+  const noticesBanner =
+    cartNotices.length > 0 ? (
+      <div
+        role="status"
+        aria-live="polite"
+        className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-sm text-amber-900"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="h-4 w-4 flex-shrink-0 mt-0.5 text-amber-600" />
+            <div>
+              <p className="font-semibold">Your cart was updated to match live stock & pricing</p>
+              <ul className="mt-1.5 space-y-1 text-xs text-amber-800 list-disc pl-4">
+                {cartNotices.map((notice, index) => (
+                  <li key={`${index}-${notice}`}>{notice}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={dismissCartNotices}
+            aria-label="Dismiss cart update notices"
+            className="p-1 rounded-lg text-amber-700 hover:bg-amber-100 flex-shrink-0"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+    ) : null;
+
   if (cart.length === 0) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-24 text-center">
+      <div className="max-w-3xl mx-auto px-4 py-16 text-center">
+        {noticesBanner && <div className="text-left">{noticesBanner}</div>}
         <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-5">
           <ShoppingBag className="h-8 w-8" />
         </div>
@@ -62,6 +97,7 @@ export const Cart: React.FC = () => {
       exit={{ opacity: 0 }}
       className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12"
     >
+      {noticesBanner}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-8 pb-5 border-b border-stone-200">
         <div>
           <h1 className="text-3xl font-bold text-stone-900">Shopping Cart</h1>
@@ -69,12 +105,20 @@ export const Cart: React.FC = () => {
             {totalItems} {totalItems === 1 ? 'item' : 'items'} ready for harvest &amp; dispatch
           </p>
         </div>
-        <button
-          onClick={clearCart}
-          className="text-sm font-medium text-stone-500 hover:text-red-600 transition-colors"
-        >
-          Clear Cart
-        </button>
+        <div className="flex items-center gap-4">
+          <Link
+            to="/products"
+            className="text-sm font-medium text-emerald-700 hover:text-emerald-800 transition-colors"
+          >
+            Continue shopping
+          </Link>
+          <button
+            onClick={clearCart}
+            className="text-sm font-medium text-stone-500 hover:text-red-600 transition-colors"
+          >
+            Clear Cart
+          </button>
+        </div>
       </div>
 
       <div className="lg:grid lg:grid-cols-12 lg:gap-x-10 lg:items-start">
@@ -90,7 +134,13 @@ export const Cart: React.FC = () => {
                   to={`/product/${item.id}`}
                   className="flex-shrink-0 w-full sm:w-28 h-40 sm:h-28 rounded-xl overflow-hidden bg-stone-100 border border-stone-200"
                 >
-                  <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                  <SmartImage
+                    src={item.image}
+                    alt={item.name}
+                    widths={[224, 448]}
+                    sizes="(min-width: 640px) 112px, 100vw"
+                    className="w-full h-full object-cover"
+                  />
                 </Link>
 
                 <div className="flex-1 flex flex-col justify-between">
