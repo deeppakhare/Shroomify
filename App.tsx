@@ -5,6 +5,7 @@ import { Leaf, MapPin, Mail, Phone, ShieldCheck } from 'lucide-react';
 import { ShopProvider } from './context/ShopContext';
 import { Navbar } from './components/Navbar';
 import { CartDrawer } from './components/CartDrawer';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { PageLoader } from './components/PageLoader';
 import { ToastContainer } from './components/Toast';
 import { Home } from './pages/Home';
@@ -38,6 +39,7 @@ const BulkInquiry = lazy(() =>
   import('./pages/StaticPages').then((m) => ({ default: m.BulkInquiry }))
 );
 const Legal = lazy(() => import('./pages/StaticPages').then((m) => ({ default: m.Legal })));
+const NotFound = lazy(() => import('./pages/NotFound').then((m) => ({ default: m.NotFound })));
 
 const withSuspense = (element: React.ReactNode) => (
   <Suspense fallback={<PageLoader />}>{element}</Suspense>
@@ -148,9 +150,27 @@ const AnimatedRoutes = () => {
         <Route path="/subscription" element={withSuspense(<Subscription />)} />
         <Route path="/bulk" element={withSuspense(<BulkInquiry />)} />
         <Route path="/legal" element={withSuspense(<Legal />)} />
-        <Route path="*" element={withSuspense(<Home />)} />
+        <Route path="*" element={withSuspense(<NotFound />)} />
       </Routes>
     </AnimatePresence>
+  );
+};
+
+const AppShell = () => {
+  const location = useLocation();
+
+  return (
+    <div className="flex flex-col min-h-screen bg-stone-50">
+      <Navbar />
+      <main className="flex-grow">
+        <ErrorBoundary resetKey={location.pathname}>
+          <AnimatedRoutes />
+        </ErrorBoundary>
+      </main>
+      <Footer />
+      <CartDrawer />
+      <ToastContainer />
+    </div>
   );
 };
 
@@ -159,15 +179,7 @@ function App() {
     <ShopProvider>
       <Router>
         <ScrollToTop />
-        <div className="flex flex-col min-h-screen bg-stone-50">
-          <Navbar />
-          <main className="flex-grow">
-            <AnimatedRoutes />
-          </main>
-          <Footer />
-          <CartDrawer />
-          <ToastContainer />
-        </div>
+        <AppShell />
       </Router>
     </ShopProvider>
   );
