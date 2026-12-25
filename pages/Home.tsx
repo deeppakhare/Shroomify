@@ -1,13 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Truck, Award, Leaf, ShieldCheck, Sun, Droplets, ShoppingBag, Sparkles, Clock, Heart } from 'lucide-react';
-import { SmartImage } from '../components/SmartImage';
+import { ArrowRight, Truck, Award, Leaf, ShieldCheck, Sun, Droplets, Sparkles } from 'lucide-react';
+import { ProductCard } from '../components/ProductCard';
 import { useShop } from '../context/ShopContext';
 import { motion } from 'motion/react';
 
 export const Home: React.FC = () => {
-  const { products, addToCart, toggleWishlist, isWishlisted } = useShop();
+  const { products } = useShop();
   const featured = products.slice(0, 3);
+  const categories = Array.from(new Set(products.map((product) => product.category)));
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -187,7 +188,7 @@ export const Home: React.FC = () => {
 
       {/* Featured Products */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div>
             <span className="text-xs font-bold uppercase tracking-widest text-emerald-700">
               Fresh From The Farm
@@ -203,93 +204,60 @@ export const Home: React.FC = () => {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {featured.map((product, index) => (
-            <motion.div
-              key={product.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.08 }}
-              className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-xs hover:shadow-lg transition-all flex flex-col group"
+        {categories.length > 0 && (
+          <div className="flex flex-wrap gap-2 mb-9">
+            <Link
+              to="/products"
+              className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 transition-colors"
             >
-              <div className="relative aspect-[4/3] bg-stone-100 overflow-hidden">
-                <Link to={`/product/${product.id}`} className="block w-full h-full">
-                  <SmartImage
-                    src={product.image}
-                    alt={product.name}
-                    sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                </Link>
-                <span className="absolute top-3 left-3 bg-white/90 backdrop-blur-xs text-stone-800 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider rounded-full pointer-events-none">
-                  {product.category}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => toggleWishlist(product.id)}
-                  aria-label={isWishlisted(product.id) ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-                  className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white backdrop-blur-xs flex items-center justify-center shadow-xs transition-colors"
-                >
-                  <Heart
-                    size={15}
-                    className={isWishlisted(product.id) ? 'text-red-500 fill-red-500' : 'text-stone-600'}
-                  />
-                </button>
-                {product.stock > 0 && product.stock < 20 && (
-                  <span className="absolute bottom-3 left-3 bg-amber-500 text-stone-950 text-[11px] font-bold px-2.5 py-1 rounded-full pointer-events-none">
-                    Only {product.stock} Left
-                  </span>
-                )}
-              </div>
+              Shop All
+            </Link>
+            {categories.map((category) => (
+              <Link
+                key={category}
+                to={`/products?category=${encodeURIComponent(category)}`}
+                className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-stone-200 text-stone-700 hover:border-emerald-500 hover:text-emerald-800 transition-colors"
+              >
+                {category}
+              </Link>
+            ))}
+            <Link
+              to="/products?sale=1"
+              className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 transition-colors"
+            >
+              On Sale
+            </Link>
+          </div>
+        )}
 
-              <div className="p-5 flex-1 flex flex-col">
-                <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <div className="flex items-center gap-1 text-amber-500 text-xs font-semibold">
-                    <span>★ {product.rating}</span>
-                    <span className="text-stone-400 font-normal">({product.reviews})</span>
-                  </div>
-                  {product.harvestDate && (
-                    <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
-                      <Clock className="h-3 w-3" /> {product.harvestDate}
-                    </span>
-                  )}
-                </div>
-
-                <Link to={`/product/${product.id}`}>
-                  <h3 className="text-lg font-bold text-stone-900 group-hover:text-emerald-700 transition-colors">
-                    {product.name}
-                  </h3>
-                </Link>
-                <p className="mt-1.5 text-sm text-stone-600 line-clamp-2 flex-1">
-                  {product.description}
-                </p>
-
-                <div className="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between">
-                  <div>
-                    <span className="text-xl font-bold text-stone-900">₹{product.price}</span>
-                    <span className="text-xs text-stone-500 ml-1">
-                      / {product.category === 'Fresh' ? 'pack' : 'unit'}
-                    </span>
-                  </div>
-                  <motion.button
-                    whileTap={{ scale: 0.94 }}
-                    onClick={() => addToCart(product)}
-                    disabled={product.stock === 0}
-                    className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
-                      product.stock === 0
-                        ? 'bg-stone-200 text-stone-400 cursor-not-allowed'
-                        : 'bg-emerald-700 text-white hover:bg-emerald-800'
-                    }`}
-                  >
-                    <ShoppingBag className="h-4 w-4" />
-                    {product.stock === 0 ? 'Sold Out' : 'Add'}
-                  </motion.button>
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+        {featured.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {featured.map((product, index) => (
+              <motion.div
+                key={product.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.08 }}
+                className="h-full"
+              >
+                <ProductCard product={product} />
+              </motion.div>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-10 text-center">
+            <p className="text-stone-600 text-sm">
+              Fresh harvests are being restocked. Check back shortly or browse the full catalog.
+            </p>
+            <Link
+              to="/products"
+              className="inline-flex items-center gap-1.5 mt-4 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+            >
+              Browse the catalog <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        )}
       </section>
 
       {/* Subscription CTA Banner */}

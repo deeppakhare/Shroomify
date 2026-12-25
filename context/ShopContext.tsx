@@ -153,9 +153,17 @@ interface ShopContextType {
 const ShopContext = createContext<ShopContextType | undefined>(undefined);
 
 export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [products, setProducts] = useState<Product[]>(() =>
-    readStorage(STORAGE_KEYS.products, INITIAL_PRODUCTS)
-  );
+  const [products, setProducts] = useState<Product[]>(() => {
+    const stored = readStorage<Product[]>(STORAGE_KEYS.products, INITIAL_PRODUCTS);
+    if (!Array.isArray(stored)) return INITIAL_PRODUCTS;
+    // Backfill optional merchandising fields (e.g. `mrp`) added to seed products
+    // after a shopper's catalog was first cached in localStorage.
+    return stored.map((product) => {
+      const seed = INITIAL_PRODUCTS.find((candidate) => candidate.id === product.id);
+      if (!seed || product.mrp !== undefined || seed.mrp === undefined) return product;
+      return { ...product, mrp: seed.mrp };
+    });
+  });
   const [cart, setCart] = useState<CartItem[]>(() => readStorage(STORAGE_KEYS.cart, []));
   const [user, setUser] = useState<User | null>(() => readStorage(STORAGE_KEYS.user, null));
   const [orders, setOrders] = useState<Order[]>(() => readStorage(STORAGE_KEYS.orders, []));

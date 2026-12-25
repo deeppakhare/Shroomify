@@ -12,6 +12,8 @@ export interface Product {
   id: string;
   name: string;
   price: number;
+  /** Optional compare-at MRP; when higher than price a discount badge is shown. */
+  mrp?: number;
   image: string;
   category: string;
   description: string;

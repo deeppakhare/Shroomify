@@ -1,69 +1,108 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
-  ShoppingBag,
+  ArrowRight,
   Filter,
-  Search,
-  X,
-  Heart,
-  Eye,
-  Plus,
-  Minus,
   LayoutGrid,
   List,
-  Clock,
   Sparkles,
   Tag,
-  ArrowRight,
+  X,
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
-import { Product } from '../types';
-import { SmartImage } from '../components/SmartImage';
+import { ProductCard } from '../components/ProductCard';
+import { SearchBox } from '../components/SearchBox';
+import { getPricing } from '../utils/pricing';
 import { motion, AnimatePresence } from 'motion/react';
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'rating';
 type PriceFilter = 'all' | 'under-250' | '250-500' | 'over-500';
 
+const SORT_OPTIONS: Array<{ value: SortOption; label: string }> = [
+  { value: 'featured', label: 'Sort: Featured' },
+  { value: 'price-asc', label: 'Price: Low to High' },
+  { value: 'price-desc', label: 'Price: High to Low' },
+  { value: 'rating', label: 'Top Rated' },
+];
+
+const PRICE_OPTIONS: Array<{ key: PriceFilter; label: string }> = [
+  { key: 'all', label: 'All Prices' },
+  { key: 'under-250', label: 'Under ₹250' },
+  { key: '250-500', label: '₹250 – ₹500' },
+  { key: 'over-500', label: 'Above ₹500' },
+];
+
+const priceLabel = (key: PriceFilter) =>
+  PRICE_OPTIONS.find((option) => option.key === key)?.label ?? '';
+
 export const Shop: React.FC = () => {
-  const {
-    products,
-    cart,
-    addToCart,
-    updateCartQuantity,
-    toggleWishlist,
-    isWishlisted,
-    wishlist,
-  } = useShop();
+  const { products, wishlist } = useShop();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [priceFilter, setPriceFilter] = useState<PriceFilter>('all');
-  const [showInStockOnly, setShowInStockOnly] = useState(false);
-  const [showWishlistOnly, setShowWishlistOnly] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState<SortOption>('featured');
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
-  const [quickViewQty, setQuickViewQty] = useState(1);
-
-  useEffect(() => {
-    if (!quickViewProduct) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setQuickViewProduct(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [quickViewProduct]);
+  /* ---------- URL-backed filter state ---------- */
+  const qParam = searchParams.get('q') ?? '';
+  const categoryParam = searchParams.get('category');
+  const priceParam = searchParams.get('price');
+  const sortParam = searchParams.get('sort');
+  const viewParam = searchParams.get('view');
+  const showInStockOnly = searchParams.get('stock') === '1';
+  const showWishlistOnly = searchParams.get('wishlist') === '1';
+  const showSaleOnly = searchParams.get('sale') === '1';
 
   const categories = useMemo(
     () => ['All', ...new Set(products.map((p) => p.category))],
     [products]
   );
 
+  const selectedCategory =
+    categoryParam && categories.includes(categoryParam) ? categoryParam : 'All';
+  const priceFilter: PriceFilter = PRICE_OPTIONS.some((o) => o.key === priceParam)
+    ? (priceParam as PriceFilter)
+    : 'all';
+  const sortBy: SortOption = SORT_OPTIONS.some((o) => o.value === sortParam)
+    ? (sortParam as SortOption)
+    : 'featured';
+  const viewMode: 'grid' | 'list' = viewParam === 'list' ? 'list' : 'grid';
+
+  const setParam = useCallback(
+    (key: string, value: string | null) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (value === null || value === '') next.delete(key);
+          else next.set(key, value);
+          return next;
+        },
+        { replace: true }
+      );
+    },
+    [setSearchParams]
+  );
+
+  /* ---------- Responsive search input, debounced into ?q= ---------- */
+  const [searchInput, setSearchInput] = useState(qParam);
+  const lastPushedQuery = useRef(qParam);
+
+  useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (trimmed === lastPushedQuery.current) return;
+    const timeout = window.setTimeout(() => {
+      lastPushedQuery.current = trimmed;
+      setParam('q', trimmed || null);
+    }, 250);
+    return () => window.clearTimeout(timeout);
+  }, [searchInput, setParam]);
+
+  // Keep the input in sync when the URL changes externally (back/forward,
+  // category links from other pages, "Reset filters").
+  useEffect(() => {
+    if (qParam !== lastPushedQuery.current) {
+      lastPushedQuery.current = qParam;
+      setSearchInput(qParam);
+    }
+  }, [qParam]);
+
+  /* ---------- Derived catalog data ---------- */
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { All: products.length };
     products.forEach((p) => {
@@ -72,12 +111,18 @@ export const Shop: React.FC = () => {
     return counts;
   }, [products]);
 
+  const saleCount = useMemo(
+    () => products.filter((p) => getPricing(p).hasDiscount).length,
+    [products]
+  );
+
   const filteredProducts = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
+    const query = searchInput.trim().toLowerCase();
     const list = products.filter((product) => {
       if (selectedCategory !== 'All' && product.category !== selectedCategory) return false;
       if (showInStockOnly && product.stock === 0) return false;
       if (showWishlistOnly && !wishlist.includes(product.id)) return false;
+      if (showSaleOnly && !getPricing(product).hasDiscount) return false;
       if (priceFilter === 'under-250' && product.price >= 250) return false;
       if (priceFilter === '250-500' && (product.price < 250 || product.price > 500)) return false;
       if (priceFilter === 'over-500' && product.price <= 500) return false;
@@ -94,7 +139,9 @@ export const Shop: React.FC = () => {
 
     if (sortBy === 'price-asc') return [...list].sort((a, b) => a.price - b.price);
     if (sortBy === 'price-desc') return [...list].sort((a, b) => b.price - a.price);
-    if (sortBy === 'rating') return [...list].sort((a, b) => b.rating - a.rating);
+    if (sortBy === 'rating') {
+      return [...list].sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
+    }
     return list;
   }, [
     products,
@@ -102,88 +149,33 @@ export const Shop: React.FC = () => {
     priceFilter,
     showInStockOnly,
     showWishlistOnly,
+    showSaleOnly,
     wishlist,
-    searchQuery,
+    searchInput,
     sortBy,
   ]);
 
+  const activeQuery = searchInput.trim();
   const hasActiveFilters =
     selectedCategory !== 'All' ||
     priceFilter !== 'all' ||
     showInStockOnly ||
     showWishlistOnly ||
-    Boolean(searchQuery.trim());
+    showSaleOnly ||
+    Boolean(activeQuery);
 
   const resetFilters = () => {
-    setSelectedCategory('All');
-    setPriceFilter('all');
-    setShowInStockOnly(false);
-    setShowWishlistOnly(false);
-    setSearchQuery('');
-    setSortBy('featured');
+    setSearchInput('');
+    lastPushedQuery.current = '';
+    setSearchParams(new URLSearchParams(), { replace: true });
   };
 
-  const getCartQty = (productId: string) =>
-    cart.find((item) => item.id === productId)?.quantity || 0;
-
-  const openQuickView = (product: Product) => {
-    setQuickViewQty(1);
-    setQuickViewProduct(product);
-  };
-
-  const renderCartAction = (product: Product, compact = false) => {
-    const qtyInCart = getCartQty(product.id);
-    if (product.stock === 0) {
-      return (
-        <button
-          type="button"
-          disabled
-          className="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-200 text-stone-400 cursor-not-allowed"
-        >
-          Sold Out
-        </button>
-      );
-    }
-
-    if (qtyInCart > 0) {
-      return (
-        <div className="inline-flex items-center border border-emerald-600 bg-emerald-50 rounded-xl overflow-hidden">
-          <button
-            type="button"
-            onClick={() => updateCartQuantity(product.id, qtyInCart - 1)}
-            aria-label={`Decrease ${product.name} in cart`}
-            className="px-2.5 py-2 text-emerald-800 hover:bg-emerald-100 transition-colors"
-          >
-            <Minus size={14} />
-          </button>
-          <span className="px-2.5 text-xs sm:text-sm font-bold text-emerald-950">{qtyInCart}</span>
-          <button
-            type="button"
-            onClick={() => updateCartQuantity(product.id, qtyInCart + 1)}
-            disabled={qtyInCart >= product.stock}
-            aria-label={`Increase ${product.name} in cart`}
-            className="px-2.5 py-2 text-emerald-800 hover:bg-emerald-100 disabled:opacity-40 transition-colors"
-          >
-            <Plus size={14} />
-          </button>
-        </div>
-      );
-    }
-
-    return (
-      <motion.button
-        whileTap={{ scale: 0.94 }}
-        onClick={() => addToCart(product)}
-        className={`inline-flex items-center gap-1.5 rounded-xl text-sm font-semibold bg-emerald-700 text-white hover:bg-emerald-800 transition-colors ${
-          compact ? 'px-3 py-2' : 'px-4 py-2'
-        }`}
-        aria-label={`Add ${product.name} to Cart`}
-      >
-        <ShoppingBag size={15} />
-        <span>Add</span>
-      </motion.button>
-    );
-  };
+  const activeFilterCount =
+    (selectedCategory !== 'All' ? 1 : 0) +
+    (priceFilter !== 'all' ? 1 : 0) +
+    (showInStockOnly ? 1 : 0) +
+    (showWishlistOnly ? 1 : 0) +
+    (showSaleOnly ? 1 : 0);
 
   return (
     <motion.div
@@ -234,44 +226,34 @@ export const Shop: React.FC = () => {
 
         {/* Search, Sort & View Controls */}
         <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-          <div className="relative flex-1 sm:w-64">
-            <Search className="h-4 w-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search mushrooms, kits..."
-              aria-label="Search products"
-              className="w-full pl-9 pr-8 py-2.5 text-sm bg-white border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
-          </div>
+          <SearchBox
+            value={searchInput}
+            onChange={setSearchInput}
+            products={products}
+            className="flex-1 sm:w-72 lg:w-80"
+          />
 
           <select
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as SortOption)}
+            onChange={(e) =>
+              setParam('sort', e.target.value === 'featured' ? null : e.target.value)
+            }
             aria-label="Sort products"
             className="px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-xl text-stone-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
           >
-            <option value="featured">Sort: Featured</option>
-            <option value="price-asc">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
-            <option value="rating">Top Rated</option>
+            {SORT_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
           </select>
 
           <div className="inline-flex rounded-xl border border-stone-300 bg-white p-1 self-start sm:self-auto">
             <button
               type="button"
-              onClick={() => setViewMode('grid')}
+              onClick={() => setParam('view', null)}
               aria-label="Grid view"
+              aria-pressed={viewMode === 'grid'}
               className={`p-1.5 rounded-lg transition-colors ${
                 viewMode === 'grid'
                   ? 'bg-emerald-700 text-white'
@@ -282,8 +264,9 @@ export const Shop: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => setViewMode('list')}
+              onClick={() => setParam('view', 'list')}
               aria-label="List view"
+              aria-pressed={viewMode === 'list'}
               className={`p-1.5 rounded-lg transition-colors ${
                 viewMode === 'list'
                   ? 'bg-emerald-700 text-white'
@@ -299,13 +282,19 @@ export const Shop: React.FC = () => {
       <div className="flex flex-col md:flex-row gap-8">
         {/* Filters Sidebar */}
         <aside className="w-full md:w-64 flex-shrink-0">
-          <div className="bg-white p-6 border border-stone-200 rounded-2xl shadow-xs sticky top-28 space-y-6">
+          <div className="bg-white p-6 border border-stone-200 rounded-2xl shadow-xs md:sticky md:top-28 space-y-6">
             <div className="flex items-center justify-between pb-3 border-b border-stone-100">
               <div className="flex items-center gap-2 text-stone-900 font-bold text-base">
                 <Filter size={18} className="text-emerald-700" /> Filters
+                {activeFilterCount > 0 && (
+                  <span className="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
+                    {activeFilterCount}
+                  </span>
+                )}
               </div>
               {hasActiveFilters && (
                 <button
+                  type="button"
                   onClick={resetFilters}
                   className="text-xs font-semibold text-emerald-700 hover:underline"
                 >
@@ -326,7 +315,8 @@ export const Shop: React.FC = () => {
                     <button
                       key={cat}
                       type="button"
-                      onClick={() => setSelectedCategory(cat)}
+                      onClick={() => setParam('category', cat === 'All' ? null : cat)}
+                      aria-pressed={active}
                       className={`flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
                         active
                           ? 'bg-emerald-700 text-white'
@@ -353,16 +343,12 @@ export const Shop: React.FC = () => {
                 Price Range
               </h3>
               <div className="grid grid-cols-2 md:grid-cols-1 gap-1.5">
-                {[
-                  { key: 'all', label: 'All Prices' },
-                  { key: 'under-250', label: 'Under ₹250' },
-                  { key: '250-500', label: '₹250 – ₹500' },
-                  { key: 'over-500', label: 'Above ₹500' },
-                ].map((opt) => (
+                {PRICE_OPTIONS.map((opt) => (
                   <button
                     key={opt.key}
                     type="button"
-                    onClick={() => setPriceFilter(opt.key as PriceFilter)}
+                    onClick={() => setParam('price', opt.key === 'all' ? null : opt.key)}
+                    aria-pressed={priceFilter === opt.key}
                     className={`text-left px-3 py-1.5 rounded-xl text-xs font-medium transition-colors ${
                       priceFilter === opt.key
                         ? 'bg-stone-900 text-white'
@@ -375,48 +361,92 @@ export const Shop: React.FC = () => {
               </div>
             </div>
 
-            {/* Availability & Wishlist */}
+            {/* Availability, Sale & Wishlist */}
             <div className="pt-4 border-t border-stone-100 space-y-2.5">
               <h3 className="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2">
                 Quick Toggles
               </h3>
-              <label className="flex items-center gap-2.5 text-sm text-stone-700 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={showInStockOnly}
-                  onChange={(e) => setShowInStockOnly(e.target.checked)}
-                  className="h-4 w-4 rounded border-stone-300 text-emerald-700 focus:ring-emerald-600"
-                />
-                In Stock Only
+              <label className="flex items-center justify-between gap-2.5 text-sm text-stone-700 cursor-pointer select-none">
+                <span className="flex items-center gap-2.5">
+                  <input
+                    type="checkbox"
+                    checked={showInStockOnly}
+                    onChange={(e) => setParam('stock', e.target.checked ? '1' : null)}
+                    className="h-4 w-4 rounded border-stone-300 text-emerald-700 focus:ring-emerald-600"
+                  />
+                  In Stock Only
+                </span>
               </label>
-              <label className="flex items-center gap-2.5 text-sm text-stone-700 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={showWishlistOnly}
-                  onChange={(e) => setShowWishlistOnly(e.target.checked)}
-                  className="h-4 w-4 rounded border-stone-300 text-emerald-700 focus:ring-emerald-600"
-                />
-                Saved Wishlist ({wishlist.length})
+              <label className="flex items-center justify-between gap-2.5 text-sm text-stone-700 cursor-pointer select-none">
+                <span className="flex items-center gap-2.5">
+                  <input
+                    type="checkbox"
+                    checked={showSaleOnly}
+                    onChange={(e) => setParam('sale', e.target.checked ? '1' : null)}
+                    className="h-4 w-4 rounded border-stone-300 text-emerald-700 focus:ring-emerald-600"
+                  />
+                  On Sale Only
+                </span>
+                <span className="text-[11px] font-semibold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded-full">
+                  {saleCount}
+                </span>
+              </label>
+              <label className="flex items-center justify-between gap-2.5 text-sm text-stone-700 cursor-pointer select-none">
+                <span className="flex items-center gap-2.5">
+                  <input
+                    type="checkbox"
+                    checked={showWishlistOnly}
+                    onChange={(e) => setParam('wishlist', e.target.checked ? '1' : null)}
+                    className="h-4 w-4 rounded border-stone-300 text-emerald-700 focus:ring-emerald-600"
+                  />
+                  Saved Wishlist
+                </span>
+                <span className="text-[11px] font-semibold text-stone-500 bg-stone-100 px-1.5 py-0.5 rounded-full">
+                  {wishlist.length}
+                </span>
               </label>
             </div>
           </div>
         </aside>
 
         {/* Product Results */}
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
             <span className="text-stone-600 text-sm font-medium">
-              Showing <span className="text-stone-900 font-semibold">{filteredProducts.length}</span>{' '}
-              {filteredProducts.length === 1 ? 'product' : 'products'}
+              Showing{' '}
+              <span className="text-stone-900 font-semibold">{filteredProducts.length}</span> of{' '}
+              {products.length} {products.length === 1 ? 'product' : 'products'}
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="ml-3 text-xs font-semibold text-emerald-700 hover:underline"
+                >
+                  Clear filters
+                </button>
+              )}
             </span>
 
             {/* Active Filter Chips */}
             {hasActiveFilters && (
               <div className="flex flex-wrap items-center gap-2">
+                {activeQuery && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchInput('');
+                      lastPushedQuery.current = '';
+                      setParam('q', null);
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800"
+                  >
+                    “{activeQuery}” <X size={12} />
+                  </button>
+                )}
                 {selectedCategory !== 'All' && (
                   <button
                     type="button"
-                    onClick={() => setSelectedCategory('All')}
+                    onClick={() => setParam('category', null)}
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800"
                   >
                     {selectedCategory} <X size={12} />
@@ -425,21 +455,25 @@ export const Shop: React.FC = () => {
                 {priceFilter !== 'all' && (
                   <button
                     type="button"
-                    onClick={() => setPriceFilter('all')}
+                    onClick={() => setParam('price', null)}
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-stone-100 border border-stone-200 text-xs font-semibold text-stone-700"
                   >
-                    {priceFilter === 'under-250'
-                      ? 'Under ₹250'
-                      : priceFilter === '250-500'
-                      ? '₹250–₹500'
-                      : 'Above ₹500'}{' '}
-                    <X size={12} />
+                    {priceLabel(priceFilter)} <X size={12} />
+                  </button>
+                )}
+                {showSaleOnly && (
+                  <button
+                    type="button"
+                    onClick={() => setParam('sale', null)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700"
+                  >
+                    On Sale <X size={12} />
                   </button>
                 )}
                 {showInStockOnly && (
                   <button
                     type="button"
-                    onClick={() => setShowInStockOnly(false)}
+                    onClick={() => setParam('stock', null)}
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-stone-100 border border-stone-200 text-xs font-semibold text-stone-700"
                   >
                     In Stock <X size={12} />
@@ -448,7 +482,7 @@ export const Shop: React.FC = () => {
                 {showWishlistOnly && (
                   <button
                     type="button"
-                    onClick={() => setShowWishlistOnly(false)}
+                    onClick={() => setParam('wishlist', null)}
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-50 border border-red-200 text-xs font-semibold text-red-700"
                   >
                     Wishlist <X size={12} />
@@ -460,10 +494,14 @@ export const Shop: React.FC = () => {
 
           {filteredProducts.length === 0 ? (
             <div className="text-center py-20 px-6 bg-white border border-dashed border-stone-300 rounded-2xl">
-              <p className="text-stone-600 font-medium mb-3">
+              <p className="text-stone-900 font-semibold mb-1">
                 No products match your current filters.
               </p>
+              <p className="text-stone-500 text-sm mb-5">
+                Try a different search term or clear a filter to see the full harvest.
+              </p>
               <button
+                type="button"
                 onClick={resetFilters}
                 className="px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition-colors"
               >
@@ -472,326 +510,42 @@ export const Shop: React.FC = () => {
             </div>
           ) : viewMode === 'grid' ? (
             <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              <AnimatePresence>
+              <AnimatePresence mode="popLayout">
                 {filteredProducts.map((product) => (
                   <motion.div
-                    layout
-                    initial={{ opacity: 0, scale: 0.96 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.96 }}
-                    transition={{ duration: 0.22 }}
                     key={product.id}
-                    className="bg-white border border-stone-200 rounded-2xl overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col group"
+                    layout
+                    initial={{ opacity: 0, scale: 0.97 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.97 }}
+                    transition={{ duration: 0.2 }}
+                    className="h-full"
                   >
-                    <div className="relative aspect-[4/3] bg-stone-100 overflow-hidden">
-                      <Link to={`/product/${product.id}`} className="block w-full h-full">
-                        <SmartImage
-                          src={product.image}
-                          alt={product.name}
-                          sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                      </Link>
-
-                      {product.stock === 0 ? (
-                        <div className="absolute inset-0 bg-stone-950/55 backdrop-blur-[1px] flex items-center justify-center pointer-events-none">
-                          <span className="bg-stone-900 text-white px-3.5 py-1.5 font-bold text-xs tracking-wider uppercase rounded-full">
-                            Out of Stock
-                          </span>
-                        </div>
-                      ) : (
-                        <>
-                          <span className="absolute top-3 left-3 bg-white/90 backdrop-blur-xs px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-stone-700 rounded-full pointer-events-none">
-                            {product.category}
-                          </span>
-                          {product.stock < 20 && (
-                            <span className="absolute bottom-3 left-3 bg-amber-500 text-stone-950 px-2.5 py-1 text-[11px] font-bold rounded-full pointer-events-none">
-                              {product.stock} left
-                            </span>
-                          )}
-                        </>
-                      )}
-
-                      <div className="absolute top-3 right-3 flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => openQuickView(product)}
-                          aria-label={`Quick view ${product.name}`}
-                          className="w-8 h-8 rounded-full bg-white/90 hover:bg-white backdrop-blur-xs flex items-center justify-center shadow-xs text-stone-700 transition-colors"
-                        >
-                          <Eye size={15} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => toggleWishlist(product.id)}
-                          aria-label={
-                            isWishlisted(product.id)
-                              ? `Remove ${product.name} from wishlist`
-                              : `Save ${product.name} to wishlist`
-                          }
-                          className="w-8 h-8 rounded-full bg-white/90 hover:bg-white backdrop-blur-xs flex items-center justify-center shadow-xs transition-colors"
-                        >
-                          <Heart
-                            size={15}
-                            className={
-                              isWishlisted(product.id)
-                                ? 'text-red-500 fill-red-500'
-                                : 'text-stone-600'
-                            }
-                          />
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="p-5 flex-1 flex flex-col">
-                      <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <div className="flex items-center gap-1">
-                          <span className="text-amber-500 text-xs">
-                            {'★'.repeat(Math.round(product.rating))}
-                          </span>
-                          <span className="text-xs font-semibold text-stone-700">
-                            {product.rating}
-                          </span>
-                          <span className="text-xs text-stone-400">({product.reviews})</span>
-                        </div>
-                        {product.harvestDate && (
-                          <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
-                            <Clock size={11} /> {product.harvestDate}
-                          </span>
-                        )}
-                      </div>
-
-                      <Link to={`/product/${product.id}`}>
-                        <h3 className="text-base font-bold text-stone-900 group-hover:text-emerald-700 transition-colors">
-                          {product.name}
-                        </h3>
-                      </Link>
-                      <p className="mt-1.5 text-sm text-stone-600 line-clamp-2 flex-1">
-                        {product.description}
-                      </p>
-
-                      <div className="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between gap-2">
-                        <div>
-                          <span className="text-xl font-bold text-stone-900">₹{product.price}</span>
-                          <span className="text-xs text-stone-500 block">
-                            {product.category === 'Fresh' ? 'per pack' : 'per unit'}
-                          </span>
-                        </div>
-                        {renderCartAction(product, true)}
-                      </div>
-                    </div>
+                    <ProductCard product={product} variant="grid" />
                   </motion.div>
                 ))}
               </AnimatePresence>
             </motion.div>
           ) : (
-            <div className="space-y-4">
-              {filteredProducts.map((product) => (
-                <div
-                  key={product.id}
-                  className="bg-white border border-stone-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row gap-5 hover:shadow-md transition-all"
-                >
-                  <Link
-                    to={`/product/${product.id}`}
-                    className="relative w-full sm:w-44 h-44 sm:h-36 rounded-xl overflow-hidden bg-stone-100 flex-shrink-0"
+            <motion.div layout className="space-y-4">
+              <AnimatePresence mode="popLayout">
+                {filteredProducts.map((product) => (
+                  <motion.div
+                    key={product.id}
+                    layout
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.18 }}
                   >
-                    <SmartImage
-                      src={product.image}
-                      alt={product.name}
-                      widths={[240, 480, 720]}
-                      sizes="(min-width: 640px) 176px, 100vw"
-                      className="w-full h-full object-cover"
-                    />
-                    <span className="absolute top-2.5 left-2.5 bg-white/90 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase text-stone-700">
-                      {product.category}
-                    </span>
-                  </Link>
-
-                  <div className="flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <Link to={`/product/${product.id}`}>
-                            <h3 className="text-lg font-bold text-stone-900 hover:text-emerald-700">
-                              {product.name}
-                            </h3>
-                          </Link>
-                          <div className="flex items-center gap-2 text-xs text-stone-500 mt-1">
-                            <span className="text-amber-500 font-semibold">★ {product.rating}</span>
-                            <span>({product.reviews} reviews)</span>
-                            <span>• Shelf life: {product.shelfLife}</span>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => openQuickView(product)}
-                            aria-label={`Quick view ${product.name}`}
-                            className="p-2 rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-50"
-                          >
-                            <Eye size={15} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => toggleWishlist(product.id)}
-                            aria-label="Toggle wishlist"
-                            className="p-2 rounded-xl border border-stone-200 hover:bg-stone-50"
-                          >
-                            <Heart
-                              size={15}
-                              className={
-                                isWishlisted(product.id)
-                                  ? 'text-red-500 fill-red-500'
-                                  : 'text-stone-600'
-                              }
-                            />
-                          </button>
-                        </div>
-                      </div>
-                      <p className="text-sm text-stone-600 mt-2">{product.description}</p>
-                    </div>
-
-                    <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between">
-                      <div>
-                        <span className="text-xl font-bold text-stone-900">₹{product.price}</span>
-                        <span className="text-xs text-stone-500 ml-1.5">
-                          / {product.category === 'Fresh' ? 'pack' : 'unit'}
-                        </span>
-                      </div>
-                      {renderCartAction(product)}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+                    <ProductCard product={product} variant="list" />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </motion.div>
           )}
         </div>
       </div>
-
-      {/* Quick View Modal */}
-      <AnimatePresence>
-        {quickViewProduct && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4"
-            onClick={() => setQuickViewProduct(null)}
-          >
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-label={`Quick view: ${quickViewProduct.name}`}
-              initial={{ opacity: 0, scale: 0.96, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              transition={{ duration: 0.2 }}
-              className="bg-white rounded-3xl border border-stone-200 max-w-2xl w-full overflow-hidden shadow-2xl grid grid-cols-1 sm:grid-cols-2"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="relative bg-stone-100 min-h-[240px]">
-                <SmartImage
-                  src={quickViewProduct.image}
-                  alt={quickViewProduct.name}
-                  priority
-                  sizes="(min-width: 640px) 320px, 100vw"
-                  className="w-full h-full object-cover"
-                />
-                <span className="absolute top-3 left-3 bg-white/90 px-3 py-1 rounded-full text-xs font-bold uppercase text-stone-800">
-                  {quickViewProduct.category}
-                </span>
-              </div>
-
-              <div className="p-6 flex flex-col justify-between relative">
-                <button
-                  type="button"
-                  onClick={() => setQuickViewProduct(null)}
-                  aria-label="Close quick view"
-                  className="absolute top-4 right-4 p-1.5 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100"
-                >
-                  <X size={18} />
-                </button>
-
-                <div>
-                  <div className="flex items-center gap-1.5 text-xs text-stone-500 mb-1">
-                    <span className="text-amber-500 font-semibold">
-                      ★ {quickViewProduct.rating}
-                    </span>
-                    <span>({quickViewProduct.reviews} reviews)</span>
-                  </div>
-                  <h2 className="text-xl font-bold text-stone-900 pr-6">
-                    {quickViewProduct.name}
-                  </h2>
-                  <p className="text-2xl font-bold text-emerald-800 mt-2">
-                    ₹{quickViewProduct.price}
-                  </p>
-                  <p className="text-sm text-stone-600 mt-3 leading-relaxed">
-                    {quickViewProduct.description}
-                  </p>
-
-                  <div className="mt-4 p-3 rounded-xl bg-emerald-50/70 border border-emerald-100 text-xs text-stone-700 space-y-1">
-                    <p>
-                      <span className="font-semibold text-emerald-900">Nutrition:</span>{' '}
-                      {quickViewProduct.nutrition}
-                    </p>
-                    <p>
-                      <span className="font-semibold text-emerald-900">Shelf Life:</span>{' '}
-                      {quickViewProduct.shelfLife}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-6 space-y-2.5">
-                  <div className="flex items-center gap-2">
-                    <div className="inline-flex items-center border border-stone-300 rounded-xl bg-stone-50">
-                      <button
-                        type="button"
-                        onClick={() => setQuickViewQty((q) => Math.max(1, q - 1))}
-                        className="p-2.5 text-stone-600 hover:text-stone-900"
-                      >
-                        <Minus size={14} />
-                      </button>
-                      <span className="px-3 text-sm font-bold text-stone-900">{quickViewQty}</span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setQuickViewQty((q) => Math.min(quickViewProduct.stock, q + 1))
-                        }
-                        disabled={quickViewQty >= quickViewProduct.stock}
-                        className="p-2.5 text-stone-600 hover:text-stone-900 disabled:opacity-40"
-                      >
-                        <Plus size={14} />
-                      </button>
-                    </div>
-
-                    <button
-                      type="button"
-                      disabled={quickViewProduct.stock === 0}
-                      onClick={() => {
-                        addToCart(quickViewProduct, quickViewQty);
-                        setQuickViewProduct(null);
-                      }}
-                      className="flex-1 py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold disabled:opacity-50 transition-colors"
-                    >
-                      {quickViewProduct.stock === 0
-                        ? 'Out of Stock'
-                        : `Add • ₹${quickViewProduct.price * quickViewQty}`}
-                    </button>
-                  </div>
-
-                  <Link
-                    to={`/product/${quickViewProduct.id}`}
-                    onClick={() => setQuickViewProduct(null)}
-                    className="block w-full text-center py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50"
-                  >
-                    View Full Details &amp; AI Recipes
-                  </Link>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </motion.div>
   );
 };
